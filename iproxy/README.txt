@@ -1,6 +1,7 @@
 iproxy source
 
 needs node.js, in this folder run:
+  npm install
   node server.js
 then open http://localhost:8791/86.html
 
