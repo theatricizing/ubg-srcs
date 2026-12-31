@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, minimal-ui, shrink-to-fit=yes"
+    />
+    <meta name="theme-color" content="#172626" />
+    <style>html{background:#121e1e}</style>
+    <meta name="robots" content="index, follow" />
+<link rel="preload" href="/fonts/sc-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sc-500.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sc-600.woff2" as="font" type="font/woff2" crossorigin />
+<link href="/css/style.css" rel="stylesheet" type="text/css" />
+<link href="/css/theme.css" rel="stylesheet" type="text/css" />
+<link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      media="print"
+      onload="this.media='all'"
+    />
+<script>window.gtag=window.gtag||function(){};</script>
+<meta name="title" content="Science - Truffled" /> <meta name="description" content="Science lessons and study resources." /> <meta property="og:type" content="website" /> <meta property="og:url" content="/search.html" /> <meta property="og:title" content="Science - Truffled" /> <meta property="og:description" content="Science lessons and study resources." /> <meta property="og:image" content="/png/logo.png" /> <meta property="og:site_name" content="Truffled" /> <meta name="twitter:card" content="summary_large_image" /> <meta name="twitter:title" content="Science - Truffled" /> <meta name="twitter:description" content="Science lessons and study resources." /> <meta name="twitter:image" content="/png/logo.png" /> <link rel="canonical" href="/search.html" />
+<title>Science - Truffled</title>
+<link rel="manifest" href="js/json/manifest.json" />
+<link rel="preload" href="/studying/lesson.js" as="script" fetchpriority="low" />
+<link rel="preload" href="/studying/lesson.wasm" as="fetch" crossorigin fetchpriority="low" />
+<script src="/js/language.js" defer></script>
+<script src="/js/ac.js" defer></script>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="/png/logo.png" />
+
+</head>
+<body class="proxy-browser-page">
+<script src="/js/sc.js"></script>
+<link rel="preload" href="/epoxy/index.mjs" as="script" crossorigin fetchpriority="low" /><link rel="preload" href="/epoxy/epoxy.wasm" as="fetch" crossorigin fetchpriority="low" />
+    <div id="loadingbar"></div>
+    <div id="gooei"></div>
+    <div id="tabbar">
+      <div id="tabs-list"></div>
+      <div id="tabbar-actions" aria-label="Tab actions">
+        <button id="new-tab-button" type="button" aria-label="New tab" title="New tab">
+          <i class="fa-solid fa-plus"></i>
+        </button>
+      </div>
+    </div>
+    <div id="bookmarkbar" aria-label="Bookmarks">
+      <div id="bookmark-list"></div>
+      <div id="bookmarkbar-actions" aria-label="Bookmark actions">
+        <button
+          id="bookmark-toggle"
+          class="headericon-button"
+          type="button"
+          aria-label="Bookmark page"
+          title="Bookmark page"
+        >
+          <i class="fa-regular fa-heart"></i>
+        </button>
+      </div>
+    </div>
+    <main id="newtab-landing">
+      <section class="newtab-shell">
+        <h1>new tab.</h1>
+        <p>search something to get started &lt;3</p>
+        <div class="newtab-recent">
+          <div id="newtab-shortcut-grid" aria-label="Shortcuts"></div>
+        </div>
+      </section>
+    </main>
+    <div id="newtab-shortcut-dialog" aria-hidden="true">
+      <form id="newtab-shortcut-form">
+        <h2 id="newtab-shortcut-dialog-title">Add shortcut</h2>
+        <label for="newtab-shortcut-name">Name</label>
+        <input id="newtab-shortcut-name" type="text" maxlength="40" autocomplete="off" required />
+        <label for="newtab-shortcut-url">URL</label>
+        <input id="newtab-shortcut-url" type="text" inputmode="url" autocomplete="off" required />
+        <div class="newtab-shortcut-dialog-actions">
+          <button id="newtab-shortcut-cancel" type="button">Cancel</button>
+          <button type="submit">Done</button>
+        </div>
+      </form>
+    </div>
+    <main id="history-page">
+      <aside id="history-sidebar">
+        <div id="history-brand"><img src="/png/logo.png" alt="" /><span>truffled</span></div>
+        <button class="history-side-link is-active" type="button">history</button>
+        <button class="history-side-link" id="historyPageClearBtn" type="button">
+          clear history
+        </button>
+      </aside>
+      <section id="history-main">
+        <form id="history-search-form">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            id="historySearchInput"
+            type="search"
+            placeholder="Search history"
+            autocomplete="off"
+          />
+          <button id="historySearchClear" type="button" aria-label="Clear search">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </form>
+        <div id="history-page-panel">
+          <div id="history-page-header">
+            <h1 id="historyDateHeading">History</h1>
+          </div>
+          <div id="historyPageList"></div>
+        </div>
+      </section>
+    </main>
+    <main id="settings-page" aria-hidden="true">
+      <aside id="settings-sidebar" aria-label="Settings sections">
+        <h1>Settings</h1>
+        <nav id="settings-nav">
+          <button class="settings-nav-item is-active" type="button" data-settings-panel="profile">
+            <i class="fa-regular fa-user"></i><span>Profiles</span>
+          </button>
+          <button class="settings-nav-item" type="button" data-settings-panel="appearance">
+            <i class="fa-regular fa-window-maximize"></i><span>Appearance and behavior</span>
+          </button>
+          <button class="settings-nav-item" type="button" data-settings-panel="privacy">
+            <i class="fa-solid fa-shield-halved"></i><span>Privacy and security</span>
+          </button>
+          <button class="settings-nav-item" type="button" data-settings-panel="proxy">
+            <i class="fa-solid fa-gauge-high"></i><span>Performance</span>
+          </button>
+          <button class="settings-nav-item" type="button" data-settings-panel="search">
+            <i class="fa-solid fa-magnifying-glass"></i><span>Search engine</span>
+          </button>
+          <button class="settings-nav-item" type="button" data-settings-panel="startup">
+            <i class="fa-solid fa-power-off"></i><span>On startup</span>
+          </button>
+          <div class="settings-nav-divider"></div>
+          <button class="settings-nav-item" type="button" data-settings-panel="downloads">
+            <i class="fa-solid fa-download"></i><span>Downloads</span>
+          </button>
+          <button class="settings-nav-item" type="button" data-settings-panel="accessibility">
+            <i class="fa-solid fa-person"></i><span>Accessibility</span>
+          </button>
+          <button class="settings-nav-item" type="button" data-settings-panel="system">
+            <i class="fa-solid fa-wrench"></i><span>System</span>
+          </button>
+          <button class="settings-nav-item" type="button" data-settings-panel="reset">
+            <i class="fa-solid fa-rotate-left"></i><span>Reset settings</span>
+          </button>
+          <div class="settings-nav-divider"></div>
+          <button
+            class="settings-nav-item settings-about-item"
+            type="button"
+            data-settings-panel="about"
+          >
+            <i class="fa-regular fa-circle-question"></i><span>About Truffled</span>
+          </button>
+        </nav>
+      </aside>
+      <section id="settings-content" aria-label="Proxy settings">
+        <section class="settings-panel is-active" data-settings-panel="profile">
+          <header class="settings-panel-header">
+            <h2>Profiles</h2>
+          </header>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div>
+                <h3>Local profile</h3>
+                <p id="proxyProfileSummary">Bookmarks and history stay on this device.</p>
+              </div>
+              <button id="settingsOpenHistory" type="button">History</button>
+            </div>
+            <div class="settings-row">
+              <div>
+                <h3>Bookmarks</h3>
+                <p id="proxyBookmarksSummary">No proxy bookmarks saved.</p>
+              </div>
+              <button id="settingsClearBookmarks" type="button">Clear</button>
+            </div>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="appearance">
+          <header class="settings-panel-header">
+            <h2>Appearance and behavior</h2>
+          </header>
+          <div class="settings-group">
+            <label class="settings-field">
+              <span>Browser bar position</span>
+              <select id="settingsBarPosition">
+                <option value="bottom">Bottom</option>
+                <option value="left">Left sidebar</option>
+                <option value="right">Right sidebar</option>
+              </select>
+            </label>
+            <label class="settings-switch-row">
+              <span>
+                <strong>Collapse sidebars</strong>
+                <small>Used with left or right browser bar.</small>
+              </span>
+              <input id="settingsSidebarCollapsed" type="checkbox" />
+            </label>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="privacy">
+          <header class="settings-panel-header">
+            <h2>Privacy and security</h2>
+          </header>
+          <div class="settings-group">
+            <label class="settings-switch-row">
+              <span>
+                <strong>Block ads</strong>
+                <small>Stops ad scripts from loading on this site.</small>
+              </span>
+              <input id="settingsAdsBlocked" type="checkbox" />
+            </label>
+            <div class="settings-row">
+              <div>
+                <h3>Browsing history</h3>
+                <p id="settingsHistorySummary">No proxy history saved.</p>
+              </div>
+              <button id="settingsClearHistory" type="button">Clear</button>
+            </div>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="proxy">
+          <header class="settings-panel-header">
+            <h2>Performance</h2>
+          </header>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div>
+                <h3>Browser engine</h3>
+                <p>Scramjet</p>
+              </div>
+            </div>
+            <label class="settings-field">
+              <span>Network transport</span>
+              <select id="settingsProxyTransport">
+                <option value="epoxy">Epoxy</option>
+                <option value="libcurl">libcurl.js</option>
+              </select>
+            </label>
+            <label class="settings-field">
+              <span>Wisp server</span>
+              <input
+                id="settingsProxyWispUrl"
+                type="text"
+                inputmode="url"
+                spellcheck="false"
+                placeholder="wss://example.com/wisp/"
+              />
+            </label>
+            <div class="settings-action-row">
+              <button id="settingsProxySaveNetwork" type="button">Save</button>
+              <button id="settingsProxyResetNetwork" type="button">Use this server</button>
+            </div>
+            <p id="settingsProxyNetworkStatus" class="settings-hint"></p>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="search">
+          <header class="settings-panel-header">
+            <h2>Search engine</h2>
+          </header>
+          <div class="settings-group">
+            <label class="settings-field">
+              <span>Address bar search</span>
+              <select id="settingsSearchEngine"></select>
+            </label>
+            <p id="settingsSearchStatus" class="settings-hint"></p>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="startup">
+          <header class="settings-panel-header">
+            <h2>On startup</h2>
+          </header>
+          <div class="settings-group settings-radio-group">
+            <label class="settings-radio-row">
+              <input name="settingsStartupMode" type="radio" value="new-tab" />
+              <span>
+                <strong>Open the new tab page</strong>
+                <small>Start clean with the Truffled proxy search page.</small>
+              </span>
+            </label>
+            <label class="settings-radio-row">
+              <input name="settingsStartupMode" type="radio" value="resume" />
+              <span>
+                <strong>Continue where you left off</strong>
+                <small>Reopen the last proxied page saved in this tab.</small>
+              </span>
+            </label>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="downloads">
+          <header class="settings-panel-header">
+            <h2>Downloads</h2>
+          </header>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div>
+                <h3>Download safety</h3>
+                <p>Downloads are handled by the browser.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="accessibility">
+          <header class="settings-panel-header">
+            <h2>Accessibility</h2>
+          </header>
+          <div class="settings-group">
+            <label class="settings-switch-row">
+              <span>
+                <strong>Compact tabs</strong>
+                <small>Fits more open tabs into the browser bar.</small>
+              </span>
+              <input id="settingsCompactTabs" type="checkbox" />
+            </label>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="system">
+          <header class="settings-panel-header">
+            <h2>System</h2>
+          </header>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div>
+                <h3>Service worker</h3>
+                <p>Clears the active transport cache and reloads the current proxy engine.</p>
+              </div>
+              <button id="settingsReloadProxy" type="button">Reload</button>
+            </div>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="reset">
+          <header class="settings-panel-header">
+            <h2>Reset settings</h2>
+          </header>
+          <div class="settings-group">
+            <div class="settings-row">
+              <div>
+                <h3>Reset proxy preferences</h3>
+                <p>Restores engine, search, startup, and layout defaults.</p>
+              </div>
+              <button id="settingsResetPrefs" type="button">Reset</button>
+            </div>
+            <div class="settings-row settings-danger-row">
+              <div>
+                <h3>Clear proxy data</h3>
+                <p>Clears proxy history, bookmarks, and session restore data.</p>
+              </div>
+              <button id="settingsClearProxyData" type="button">Clear</button>
+            </div>
+          </div>
+        </section>
+        <section class="settings-panel" data-settings-panel="about">
+          <header class="settings-panel-header">
+            <h2>About Truffled</h2>
+          </header>
+          <div class="settings-group">
+            <div class="settings-about-card">
+              <img src="/png/logo.png" alt="" />
+              <div>
+                <h3>Truffled Proxy</h3>
+                <p id="settingsAboutSummary">Scramjet is the default proxy engine.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+    <div id="frames">
+      <iframe
+        src=""
+        id="view-alt"
+        class="proxy-frame"
+        allow="autoplay; fullscreen; gamepad; cross-origin-isolated"
+        referrerpolicy="no-referrer"
+      ></iframe>
+      <div
+        id="proxy-frame-loading"
+        class="proxy-frame-loading proxy-loading-screen"
+        aria-hidden="true"
+        data-i18n="iframe.loading"
+      >
+        loading...
+      </div>
+      <div
+        id="split-divider"
+        role="separator"
+        aria-label="Resize split view"
+        aria-orientation="vertical"
+        aria-valuemin="20"
+        aria-valuemax="80"
+        aria-valuenow="50"
+        tabindex="0"
+      ></div>
+    </div>
+    <button
+      id="side-collapse-toggle"
+      class="headericon-button side-collapse-toggle"
+      type="button"
+      aria-label="Collapse sidebar"
+      title="Collapse sidebar"
+      aria-pressed="false"
+    >
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <div id="footer">
+      <button id="footer-toggle" type="button" aria-label="Toggle search bar"></button>
+      <img
+        class="logo"
+        src="/png/logo-nav.png"
+        onclick="window.location.href='/'"
+        alt="Home"
+        title="Home"
+      />
+      <input
+        id="teacher-setup-dialogs-container"
+        type="text"
+        placeholder="Search anything..."
+        autocomplete="off"
+      />
+      <div class="right">
+        <button
+          class="headericons headericon-button"
+          type="button"
+          onclick="goback()"
+          aria-label="Back"
+          title="Back"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <button
+          class="headericons headericon-button"
+          type="button"
+          onclick="rotatetozone()"
+          aria-label="Forward"
+          title="Forward"
+        >
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+        <button
+          class="headericons headericon-button"
+          type="button"
+          onclick="fn_reload()"
+          aria-label="Refresh"
+          title="Refresh"
+        >
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button
+          class="headericons headericon-button"
+          type="button"
+          onclick="showHistory()"
+          aria-label="History"
+          title="History"
+        >
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </button>
+        <button
+          id="inspect-button"
+          class="headericons headericon-button"
+          type="button"
+          aria-label="Inspect"
+          title="Inspect"
+        >
+          <i class="fa-solid fa-code"></i>
+        </button>
+      </div>
+    </div>
+    <div id="bookmark-editor" aria-hidden="true">
+      <form id="bookmark-editor-form">
+        <div class="bookmark-editor-actions">
+          <button
+            id="bookmark-delete"
+            type="button"
+            aria-label="Remove bookmark"
+            title="Remove bookmark"
+          >
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </form>
+    </div>
+    <div id="bookmark-menu" class="bookmark-menu" aria-hidden="true">
+      <button id="bookmark-menu-open" type="button">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i><span>Open</span>
+      </button>
+      <button id="bookmark-menu-open-new-tab" type="button">
+        <i class="fa-regular fa-square-plus"></i><span>New tab</span>
+      </button>
+      <button id="bookmark-menu-add-folder" type="button">
+        <i class="fa-regular fa-folder"></i><span>Add folder</span>
+      </button>
+      <button id="bookmark-menu-rename-folder" type="button">
+        <i class="fa-regular fa-pen-to-square"></i><span>Rename</span>
+      </button>
+      <button id="bookmark-menu-delete-folder" type="button">
+        <i class="fa-regular fa-trash-can"></i><span>Delete</span>
+      </button>
+      <button id="bookmark-menu-delete-bookmark" type="button">
+        <i class="fa-regular fa-trash-can"></i><span>Delete</span>
+      </button>
+    </div>
+    <div id="bookmark-folder-popover" class="bookmark-folder-popover" aria-hidden="true"></div>
+    <div id="bookmark-folder-dialog" class="bookmark-folder-dialog" aria-hidden="true">
+      <form id="bookmark-folder-form">
+        <h2 id="bookmark-folder-heading">New folder</h2>
+        <label for="bookmark-folder-name">Name</label>
+        <input id="bookmark-folder-name" type="text" value="New folder" autocomplete="off" />
+        <div class="bookmark-folder-dialog-actions">
+          <button id="bookmark-folder-save" type="submit">Save</button>
+          <button id="bookmark-folder-cancel" type="button">Cancel</button>
+        </div>
+      </form>
+    </div>
+    <script src="/js/history.js"></script>
+    <script src="/js/audio.js"></script>
+    <script src="/js/sbs.js"></script>
+    <script src="/js/transport.js"></script>
+    <script src="/js/ns.js"></script>
+    <script src="/js/pb/shared.js"></script>
+    <script src="/js/pb/urls.js"></script>
+    <script src="/js/pb/meta.js"></script>
+    <script src="/js/pb/bookmarks.js"></script>
+    <script src="/js/pb/folders.js"></script>
+    <script src="/js/pb/dialogs.js"></script>
+    <script src="/js/pb/inspect.js"></script>
+    <script src="/js/pb/session.js"></script>
+    <script src="/js/pb/frames.js"></script>
+    <script src="/js/pb/tabs.js"></script>
+    <script src="/js/pb/settings.js"></script>
+    <script src="/js/pb/host.js"></script>
+    <script src="/js/pb/chrome.js"></script>
+    <script src="/js/pb/boot.js"></script>
+    <script src="/js/title.js"></script>
+    <script src="/js/ex.js"></script>
+      <script src="/js/sel.js"></script>
+<script src="/js/ads.js"></script>
+<script src="/js/theme.js"></script>
+
+<script>try{var sv=localStorage.getItem("selectedTitle");if(sv){sv=JSON.parse(sv);if(sv&&sv.title){document.title=sv.title;var iu=sv.icon||"/png/logo.png",io=document.querySelectorAll("link[rel*=\'icon\']");for(var ik=0;ik<io.length;ik++)if(io[ik].parentNode)io[ik].parentNode.removeChild(io[ik]);var il=document.createElement("link");il.rel="icon";il.href=iu;document.head.appendChild(il)}}}catch(_){}</script>
+</body>
+</html>

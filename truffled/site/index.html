@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#172626" />
+    <style>html{background:#121e1e}</style>
+<link rel="preload" href="/fonts/sc-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sc-500.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sc-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="/css/theme.css" />
+<link rel="stylesheet" href="https://atugatran.github.io/FontAwesome6Pro/css/all.min.css" />
+<script>window.gtag=window.gtag||function(){};</script>
+<meta name="title" content="Education - Truffled" /> <meta name="description" content="Education lessons and study resources." /> <meta property="og:type" content="website" /> <meta property="og:url" content="/" /> <meta property="og:title" content="Education - Truffled" /> <meta property="og:description" content="Education lessons and study resources." /> <meta property="og:image" content="/png/logo.png" /> <meta property="og:site_name" content="Truffled" /> <meta name="twitter:card" content="summary_large_image" /> <meta name="twitter:title" content="Education - Truffled" /> <meta name="twitter:description" content="Education lessons and study resources." /> <meta name="twitter:image" content="/png/logo.png" /> <link rel="canonical" href="/" />
+<link rel="icon" type="image/png" href="png/logo.png" />
+<link rel="manifest" href="js/json/manifest.json" />
+<title>Education - Truffled</title>
+<script src="/js/language.js" defer></script>
+<script src="/js/ac.js" defer></script>
+
+</head>
+<body class="index-page">
+<script src="/js/sc.js"></script>
+    <div class="custom-cursor"></div>
+    <nav class="navbar-right" aria-label="primary navigation">
+      <a href="/"><img src="png/house-solid.svg" alt="home" /></a>
+      <a href="g"><img src="png/gamepad-solid.svg" alt="games" /></a>
+      <a href="a"><img src="png/apps.svg" alt="apps" /></a>
+      <a href="t"><img src="png/tool.svg" alt="tools" /></a>
+      <a href="m"><img src="png/music.svg" alt="music" /></a>
+      <a href="https://discord.gg/vVqY36mzvj"><img src="png/other.svg" alt="discord" /></a>
+      <a href="s"><img src="png/gear-solid.svg" alt="settings" /></a>
+    </nav>
+    <main class="content">
+      <h1 data-i18n="home.welcome">Welcome to Truffled</h1>
+      <form id="uv-form" style="display: flex; flex-direction: column">
+        <input id="search-engine" value="https://duckduckgo.com/?q=%s" type="hidden" />
+        <input
+          id="uv-address"
+          type="text"
+          placeholder="Search DuckDuckGo or type an URL"
+          data-i18n-placeholder="home.search"
+          class="form__input"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div id="random-text" style="font-size: 0.9em"></div>
+      </form>
+      <div class="legal-links" aria-label="site info">
+        <button
+          type="button"
+          class="legal-trigger"
+          data-info-panel="credits"
+          data-i18n="home.credits"
+        >
+          credits
+        </button>
+        <span class="legal-links__divider" aria-hidden="true"></span>
+        <button type="button" class="legal-trigger" data-info-panel="dmca" data-i18n="home.dmca">
+          dmca
+        </button>
+        <span class="legal-links__divider" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="legal-trigger"
+          data-info-panel="privacy"
+          data-i18n="home.privacy"
+        >
+          privacy
+        </button>
+      </div>
+      <div class="desc left-margin">
+        <p id="uv-error"></p>
+        <pre id="uv-error-code"></pre>
+      </div>
+    </main>
+    <div id="info-modal" class="info-modal" aria-hidden="true">
+      <div class="info-modal__backdrop" data-info-close></div>
+      <section class="info-dialog" role="dialog" aria-modal="true" aria-labelledby="info-title">
+        <div class="info-dialog__header">
+          <h2 id="info-title" data-i18n="home.credits">credits</h2>
+        </div>
+        <div class="info-dialog__body">
+          <article
+            id="info-panel-credits"
+            class="info-panel is-active"
+            role="tabpanel"
+            aria-labelledby="info-title"
+          >
+            <p>bog - coding everything on site (owner), pages and some webports</p>
+            <p>scramjet - mercury workshop</p>
+            <p>
+              translators - canihaveacid, aubree.wtf, bales0824, catgod._, 54188676767, kermit.dev,
+              noted5, dead.pools, pineapplesonapizzagowell, sweetsingd, mrglitch890
+            </p>
+            <p>
+              webports - breadbb, 98corbins, slqnt, akane, snubby, turtlekiosk, shxyder, reeyuki,
+              r58playz, velzie, woahcrackers, sexyplankton, notrexed, cirius, bubblfan, shortpie,
+              highsenberg, boolonx, leah, robert, sky, vk6, dizzy, frogiee1, turg, q8j, dasher,
+              khoichon, noob_god2729, grass, ts, nebelung, z4ch.dc, unanymouse, teaser.lua, amber2d, dudeluther, boolvariable, t4ctica1, c00lkiddtech, hardworkingshrimps, Vanta-git
+            </p>
+            <p>frogiee1 - help on search page</p>
+            <p>akane - help with dedicated server</p>
+            <p>perc - help with proxy</p>
+            <p>music - youtube music</p>
+            <p>
+              controller visuals -
+              <a href="https://github.com/LizardByte/gamepad-helper" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline">gamepad-helper</a>
+            </p>
+            
+          </article>
+          <article
+            id="info-panel-dmca"
+            class="info-panel"
+            role="tabpanel"
+            aria-labelledby="info-title"
+            hidden
+          >
+            <p>
+              Truffled is under
+              <a
+                href="https://github.com/aukak/truffled?tab=MIT-1-ov-file#"
+                style="color: inherit; text-decoration: underline"
+                >MIT License</a
+              >
+            </p>
+            <p>
+              If you are a copyright owner and believe that your work has been used without
+              permission, please email
+              <a href="mailto:bog@truffled.lol" style="color: inherit; text-decoration: underline"
+                >bog@truffled.lol</a
+              >, anything else should be sent to
+              <a
+                href="https://discord.gg/truffled"
+                style="color: inherit; text-decoration: underline"
+                >discord.gg/truffled</a
+              >
+            </p>
+            <p>
+              Please note that the information provided is accurate and that you are authorized to
+              act for the copyright owner; Your work will be removed respecting the copyright
+              holder's rights.
+            </p>
+          </article>
+          <article
+            id="info-panel-privacy"
+            class="info-panel"
+            role="tabpanel"
+            aria-labelledby="info-title"
+            hidden
+          >
+            <p>
+              truffled does not require an account. themes, preferences, bookmarks, and history stay
+              in this browser.
+            </p>
+            <p>
+              <strong>site traffic:</strong> main pages use basic google analytics measurements.
+              games and websites you open may have their own cookies and privacy rules.
+            </p>
+            <p>
+              <strong>proxy:</strong> browser requests pass through the truffled server. truffled
+              does not build a browsing history, though the hosting provider may keep routine
+              request and security logs.
+            </p>
+            <p>
+              questions? email
+              <a href="mailto:bog@truffled.lol">bog@truffled.lol</a> or use
+              <a href="https://discord.gg/truffled">discord.gg/truffled</a>.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
+    <script src="/js/sbs.js"></script>
+    <script src="/js/leo.js"></script>
+    <script src="js/edu/edumain.js"></script>
+      <script src="/js/sel.js"></script>
+<script type="module" src="/js/nav.js"></script>
+<script src="/js/theme.js"></script>
+
+<script>try{var sv=localStorage.getItem("selectedTitle");if(sv){sv=JSON.parse(sv);if(sv&&sv.title){document.title=sv.title;var iu=sv.icon||"/png/logo.png",io=document.querySelectorAll("link[rel*=\'icon\']");for(var ik=0;ik<io.length;ik++)if(io[ik].parentNode)io[ik].parentNode.removeChild(io[ik]);var il=document.createElement("link");il.rel="icon";il.href=iu;document.head.appendChild(il)}}}catch(_){}</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+html {
+  font-size: 12px;
+  font-family: Helvetica, sans-serif;
+}
+
+body {
+  background: linear-gradient(to right, rgba(109, 0, 1, 0.2), rgba(204, 0, 0, 0.5)) #900;
+}
+
+h1 {
+  color: #fff;
+  font-size: 3rem;
+  text-align: center;
+  text-shadow: 0 0.15rem 0.4rem rgba(0, 0, 0, 0.4);
+}
+
+.warning {
+  margin: 2rem auto;
+}
+
+.warning p {
+  background-color: rgba(255, 180, 50, 0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 180, 50, 0.3);
+  border-radius: 0.5rem;
+  color: #f4a63a;
+  font-size: 1.25rem;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+.photo-booth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin: 5rem auto;
+  max-width: 1000px;
+  text-align: center;
+}
+
+.camera,
+.ascii-video {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+.camera {
+  background-color: #0a0a0a;
+}
+
+.ascii-video {
+  background-color: #fff;
+  height: 300px;
+  list-style: none;
+  padding: 0;
+  text-align: center;
+  width: 400px;
+}
+
+.ascii-video pre {
+  font-size: 0.12rem;
+  margin: 0;
+}

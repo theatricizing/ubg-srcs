@@ -1,0 +1,337 @@
+<!doctype html><html lang="en"><head>
+<script>window.gtag=window.gtag||function(){};</script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta name="robots" content="index, follow" /><meta name="theme-color" content="#172626" /><meta name="title" content="Sociology - Truffled" /><meta name="description" content="Sociology lessons and study resources." /><meta property="og:type" content="website" /><meta property="og:url" content="/s" /><meta property="og:title" content="Sociology - Truffled" /><meta property="og:description" content="Sociology lessons and study resources." /><meta property="og:image" content="/png/logo.png" /><meta property="og:site_name" content="Truffled" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:url" content="/s" /><meta name="twitter:title" content="Sociology - Truffled" /><meta name="twitter:description" content="Sociology lessons and study resources." /><meta name="twitter:image" content="/png/logo.png" /><title>Sociology - Truffled</title>
+<link rel="icon" type="image/png" href="png/logo.png" />
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <link rel="canonical" href="/s" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/theme.css" />
+    <script src="/js/ac.js" defer></script>
+    
+</head>
+<body class="settings-page">
+
+    <script src="/js/sc.js"></script>
+    <div data-navigation></div>
+    <main class="settings-shell">
+      <header class="settings-header">
+        <h1 data-i18n="settings.title">settings</h1>
+        <p data-i18n="settings.subtitle">customize truffled, your own way.</p>
+      </header>
+      <div class="settings-container">
+        <section id="titlesettings" class="settings-section">
+          <h2 data-i18n="settings.tabCloak">tab cloak</h2>
+          <p data-i18n="settings.tabCloak.description">disguise the tab title and icon</p>
+          <select id="titleSelect">
+            <option value="" data-i18n="settings.noneDefault">none (default)</option>
+          </select>
+          <button id="titleReset" data-i18n="settings.tabCloak.reset">reset cloak</button>
+        </section>
+        <section id="themesettings" class="settings-section">
+          <h2 data-i18n="settings.themes">themes</h2>
+          <p data-i18n="settings.themes.description">change the site colors</p>
+          <label for="themeSelect" data-i18n="settings.theme">theme</label>
+          <select id="themeSelect"></select>
+        </section>
+        <section id="adsettings" class="settings-section">
+          <h2 data-i18n="settings.ads">ads</h2>
+          <div class="toggle-switch">
+            <label for="adsToggle" data-i18n="settings.ads.disable">disable ads</label
+            ><input type="checkbox" id="adsToggle" />
+          </div>
+          <p id="adsStatus" class="settings-status"></p>
+        </section>
+        <section id="anticlosesettings" class="settings-section">
+          <h2 data-i18n="settings.antiClose">anti close</h2>
+          <p data-i18n="settings.antiClose.description">
+            ask before this tab closes or changes pages
+          </p>
+          <div class="toggle-switch">
+            <label for="antiCloseToggle" data-i18n="settings.antiClose.enable"
+              >enable anti close</label
+            ><input type="checkbox" id="antiCloseToggle" />
+          </div>
+        </section>
+        <section id="browserbarsettings" class="settings-section">
+          <h2 data-i18n="settings.browserBar">browser bar</h2>
+          <label for="proxyBarPositionSelect" data-i18n="settings.browserBar.position"
+            >browser bar position</label
+          >
+          <select id="proxyBarPositionSelect">
+            <option value="bottom" data-i18n="settings.bottomDefault">bottom (default)</option>
+            <option value="left" data-i18n="settings.left">left</option>
+            <option value="right" data-i18n="settings.right">right</option>
+          </select>
+        </section>
+        <section id="networktransportsettings" class="settings-section">
+          <h2 data-i18n="settings.networkTransport">network transport</h2>
+          <label for="browserTransport" data-i18n="settings.networkTransport"
+            >network transport</label
+          >
+          <select id="browserTransport">
+            <option value="epoxy">Epoxy</option>
+            <option value="libcurl">libcurl.js</option>
+          </select>
+        </section>
+        <section id="wispserversettings" class="settings-section">
+          <h2 data-i18n="settings.wispServer">wisp server</h2>
+          <label for="browserWispUrl" data-i18n="settings.wispServer">wisp server</label>
+          <input
+            id="browserWispUrl"
+            type="text"
+            inputmode="url"
+            spellcheck="false"
+            placeholder="wss://example.com/wisp/"
+          />
+          <div class="settings-actions">
+            <button id="browserSaveNetwork" type="button" data-i18n="settings.save">save</button>
+          </div>
+        </section>
+        <section id="searchenginesettings" class="settings-section">
+          <h2 data-i18n="settings.searchEngine">search engine</h2>
+          <p data-i18n="settings.searchEngine.description">choose your search engine</p>
+          <label for="searchEngineSelect" data-i18n="settings.searchEngine">search engine</label>
+          <select id="searchEngineSelect"></select>
+        </section>
+        <section id="mobilesettings" class="settings-section">
+          <h2 data-i18n="settings.mobileMode">mobile mode</h2>
+          <p data-i18n="settings.mobileMode.description">have mobile controls for mobile users</p>
+          <p id="deviceInfo" class="settings-status">device: detecting...</p>
+          <div class="toggle-switch">
+            <label for="mobileToggle" data-i18n="settings.mobileMode.enable"
+              >enable mobile mode</label
+            ><input type="checkbox" id="mobileToggle" />
+          </div>
+        </section>
+        <section id="aboutblanksettings" class="settings-section">
+          <h2 data-i18n="settings.windowCloak">window cloak</h2>
+          <p data-i18n="settings.windowCloak.description">
+            open the site inside a clean browser tab
+          </p>
+          <div class="settings-actions">
+            <button id="openAboutBlankButton" type="button">about:blank</button
+            ><button id="openBlobButton" type="button">Blob</button>
+          </div>
+        </section>
+        <section id="panickeysettings" class="settings-section">
+          <h2 data-i18n="settings.panicKey">panic key</h2>
+          <p id="currentPanicKey">panic key:</p>
+          <p id="instruction" data-i18n="settings.panic.changeHint">click any key to change</p>
+          <button onclick="changePanicKey()" data-i18n="settings.panic.change">
+            change panic key
+          </button>
+          <p id="currentPanicUrl">url:</p>
+          <p data-i18n="settings.panic.enterUrl">enter your url link</p>
+          <input type="url" id="panicUrlInput" placeholder="https://www.google.com" />
+          <button onclick="savePanicUrl()" data-i18n="settings.panic.setUrl">set url</button>
+        </section>
+        <section id="datamanager" class="settings-section">
+          <h2 data-i18n="settings.dataSaving">data saving</h2>
+          <p data-i18n="settings.dataSaving.description">
+            export, import, or clear browser data saved by the site
+          </p>
+          <div class="settings-actions">
+            <button onclick="exportData('save')" data-i18n="settings.dataSaving.export">
+              export data
+            </button>
+            <button onclick="importData()" data-i18n="settings.dataSaving.import">
+              import data
+            </button>
+            <button onclick="clearAllData()" data-i18n="settings.dataSaving.clear">
+              clear data
+            </button>
+          </div>
+        </section>
+        <section id="languagesettings" class="settings-section">
+          <h2 data-i18n="settings.language">language</h2>
+          <select id="languageSelect" aria-label="website language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="ru">Русский</option>
+            <option value="zh">中文</option>
+          </select>
+        </section>
+      </div>
+    </main>
+    <script src="/js/language.js"></script>
+    <script src="/js/theme.js"></script>
+    <script src="/js/sbs.js"></script>
+    <script src="/js/transport.js"></script>
+    <script src="/js/ns.js"></script>
+    <script src="/js/newwindow.js"></script>
+    <script>
+      const adsToggle = document.getElementById("adsToggle");
+      const adsStatus = document.getElementById("adsStatus");
+      const proxyBarPositionSelect = document.getElementById("proxyBarPositionSelect");
+      const searchEngineSelect = document.getElementById("searchEngineSelect");
+      const PROXY_BAR_POSITION_KEY = "proxyBarPosition";
+      const ADS_STORAGE_KEY = "adsEnabled";
+      const SETTINGS_CHANNEL = "site-settings";
+      const settingsChannel =
+        typeof BroadcastChannel === "function" ? new BroadcastChannel(SETTINGS_CHANNEL) : null;
+      function getProxyBarPosition(
+        value = localStorage.getItem(PROXY_BAR_POSITION_KEY) || "bottom",
+      ) {
+        return ["left", "right", "bottom"].includes(value) ? value : "bottom";
+      }
+      function updateProxyBarPositionSetting(value) {
+        const position = getProxyBarPosition(value);
+        localStorage.setItem(PROXY_BAR_POSITION_KEY, position);
+        settingsChannel?.postMessage({
+          type: "proxy-bar-position-changed",
+          position,
+        });
+      }
+      function hydrateSearchEngineSelect() {
+        if (!window.searchEngines || !searchEngineSelect) return;
+        searchEngineSelect.innerHTML = "";
+        window.searchEngines.list().forEach((engine) => {
+          const option = document.createElement("option");
+          option.value = engine.id;
+          option.textContent = engine.label;
+          searchEngineSelect.appendChild(option);
+        });
+      }
+      function updateSearchEngineSetting(value) {
+        if (!window.searchEngines) return;
+        const engine = window.searchEngines.set(value);
+        settingsChannel?.postMessage({
+          type: "search-engine-changed",
+          engine: engine.id,
+        });
+      }
+      function updateAdSetting(s) {
+        const adsEnabled = !s;
+        localStorage.setItem(ADS_STORAGE_KEY, String(adsEnabled));
+        adsStatus.textContent = s
+          ? "ads are disabled. open pages will stop loading ad scripts."
+          : "ads are enabled.";
+        settingsChannel?.postMessage({
+          type: "ads-setting-changed",
+          adsEnabled,
+        });
+      }
+      window.addEventListener("load", () => {
+        const e = localStorage.getItem(ADS_STORAGE_KEY);
+        const adsEnabled = e === null ? true : e === "true";
+        adsToggle.checked = !adsEnabled;
+        adsStatus.textContent = adsEnabled ? "ads are enabled." : "ads are disabled.";
+        const proxyBarPosition = getProxyBarPosition();
+        proxyBarPositionSelect.value = proxyBarPosition;
+        hydrateSearchEngineSelect();
+        if (searchEngineSelect && window.searchEngines) {
+          searchEngineSelect.value = window.searchEngines.getId();
+        }
+      });
+      adsToggle.addEventListener("change", () => {
+        updateAdSetting(adsToggle.checked);
+      });
+      proxyBarPositionSelect.addEventListener("change", () => {
+        updateProxyBarPositionSetting(proxyBarPositionSelect.value);
+      });
+      searchEngineSelect?.addEventListener("change", () => {
+        updateSearchEngineSetting(searchEngineSelect.value);
+      });
+      async function exportData(format = "save") {
+        const cookies = document.cookie.split("; ").reduce((a, c) => {
+          const [n, v] = c.split("=");
+          a[n] = v;
+          return a;
+        }, {});
+        const ls = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          ls[k] = localStorage.getItem(k);
+        }
+        const ss = {};
+        for (let i = 0; i < sessionStorage.length; i++) {
+          const k = sessionStorage.key(i);
+          ss[k] = sessionStorage.getItem(k);
+        }
+        const cachesData = {};
+        if ("caches" in window) {
+          const names = await caches.keys();
+          for (const n of names) {
+            const c = await caches.open(n);
+            const r = await c.keys();
+            cachesData[n] = r.map((e) => e.url);
+          }
+        }
+        const data = {
+          exportedAt: new Date().toISOString(),
+          userAgent: navigator.userAgent,
+          cookies,
+          localStorage: ls,
+          sessionStorage: ss,
+          caches: cachesData,
+        };
+        const json = JSON.stringify(data, null, 2);
+        let mime = "application/json";
+        let ext = format.replace(".", "").toLowerCase();
+        if (ext === "data") mime = "application/octet-stream";
+        if (ext === "save") mime = "application/x-game-save";
+        const blob = new Blob([json], { type: mime });
+        const link = document.createElement("a");
+        const date = new Date().toISOString().slice(0, 10);
+        link.href = URL.createObjectURL(blob);
+        link.download = `truffled_backup_${date}.${ext}`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        alert(`data exported as .${ext}`);
+      }
+      function importData() {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = ".save,.json,.data";
+        input.onchange = async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = async (ev) => {
+            try {
+              const d = JSON.parse(ev.target.result);
+              Object.entries(d.cookies || {}).forEach(([n, v]) => {
+                document.cookie = `${n}=${v}; path=/;`;
+              });
+              Object.entries(d.localStorage || {}).forEach(([k, v]) => {
+                localStorage.setItem(k, v);
+              });
+              Object.entries(d.sessionStorage || {}).forEach(([k, v]) => {
+                sessionStorage.setItem(k, v);
+              });
+              alert("import vaild!");
+              setTimeout(() => location.reload(), 1000);
+            } catch {
+              alert("corrupted file");
+            }
+          };
+          r.readAsText(f);
+        };
+        input.click();
+      }
+</script>
+    <script src="/js/mobile/main.js"></script>
+    <script src="/js/panic.js"></script>
+    <script src="/js/title.js"></script>
+    <script src="/js/lp.js"></script>
+    <script type="module" src="/js/nav.js"></script>
+      <script src="/js/sel.js"></script>
+  
+<script src="/js/analytics.js"></script>
+</body>
+</html>

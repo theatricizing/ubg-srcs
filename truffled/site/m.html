@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#172626" />
+    <style>html{background:#121e1e}</style>
+<link rel="preload" href="/fonts/sc-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sc-500.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sc-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/css/style.css" />
+<link rel="stylesheet" href="/css/theme.css" />
+<link rel="stylesheet" href="/css/music/main.css" />
+<link rel="stylesheet" href="/css/music/details.css" />
+<link rel="stylesheet" href="/css/music/artists.css" />
+<script>window.gtag=window.gtag||function(){};</script>
+<meta name="title" content="Meteorology - Truffled" /> <meta name="description" content="Meteorology lessons and study resources." /> <meta property="og:type" content="website" /> <meta property="og:url" content="/m" /> <meta property="og:title" content="Meteorology - Truffled" /> <meta property="og:description" content="Meteorology lessons and study resources." /> <meta property="og:image" content="/png/logo.png" /> <meta property="og:site_name" content="Truffled" /> <meta name="twitter:card" content="summary_large_image" /> <meta name="twitter:title" content="Meteorology - Truffled" /> <meta name="twitter:description" content="Meteorology lessons and study resources." /> <meta name="twitter:image" content="/png/logo.png" /> <link rel="canonical" href="/m" />
+<link rel="icon" type="image/png" href="/png/logo.png" />
+<title>Meteorology - Truffled</title>
+<script src="/js/language.js" defer></script>
+<script src="/js/ac.js" defer></script>
+<style>.track-play,.track-actions{opacity:0} [hidden]{display:none!important}</style>
+
+</head>
+<body class="music-page">
+<script src="/js/sc.js"></script>
+    <div class="lyrics-backdrop" id="lyrics-backdrop" hidden>
+      <img id="lyrics-background" alt="" />
+    </div>
+    <div data-navigation></div>
+    <div class="music-scroll" id="music-scroll">
+      <main class="music-content" id="music-browse">
+        <header class="music-header">
+          <h1>Music</h1>
+        </header>
+        <form id="music-search" role="search">
+          <input
+            id="music-query"
+            type="search"
+            placeholder="search songs or artists"
+            aria-label="search songs or artists"
+            maxlength="120"
+            autocomplete="off"
+          /><button aria-label="search" title="search" data-icon="search"></button>
+        </form>
+        <nav class="music-library-nav" aria-label="music library">
+          <button id="browse-trending" aria-pressed="true">discover</button>
+          <button id="browse-albums" aria-pressed="false">albums</button>
+          <button id="browse-liked" aria-pressed="false">
+            <span data-icon="heart"></span>liked songs
+          </button>
+          <button id="browse-playlists" aria-pressed="false">
+            <span data-icon="playlist"></span>playlists
+          </button>
+          <button id="browse-queue" aria-pressed="false">
+            <span data-icon="queue"></span>queue
+          </button>
+        </nav>
+        <div class="music-heading">
+          <h2 id="results-title">all time</h2>
+          <span id="track-count"></span>
+        </div>
+        <p id="music-status" role="status" aria-live="polite">loading...</p>
+        <div id="music-library"></div>
+        <div id="music-results" class="music-results"></div>
+        <button id="load-more" class="music-load-more" hidden>load more</button>
+      </main>
+    </div>
+    <section id="lyrics-view" class="lyrics-view" aria-label="now playing" hidden>
+      <button
+        id="close-lyrics"
+        class="lyrics-close"
+        aria-label="close lyrics"
+        title="close lyrics"
+        data-icon="close"
+      ></button>
+      <div class="lyrics-album">
+        <img id="lyrics-cover" src="/png/logo.png" alt="album cover" />
+        <h2 id="lyrics-title"></h2>
+        <p id="lyrics-artist"></p>
+      </div>
+      <div id="lyrics-scroll" class="lyrics-scroll" tabindex="0" aria-label="lyrics">
+        <p id="lyrics-status" role="status" aria-live="polite"></p>
+        <div id="lyrics-lines"></div>
+      </div>
+    </section>
+    <section id="music-detail" class="music-detail" hidden aria-label="song details"></section><div id="music-player-shield" class="music-player-shield" hidden></div>
+    <section class="music-player" aria-label="player" hidden>
+      <div class="music-now">
+        <button id="open-cover" aria-label="open cover and lyrics">
+          <img id="now-cover" src="/png/logo.png" alt="" />
+        </button>
+        <div><strong id="now-title"></strong><span id="now-artist"></span></div>
+      </div>
+      <div class="music-player-center">
+        <div class="music-controls">
+          <button
+            id="now-like"
+            aria-label="like"
+            aria-pressed="false"
+            data-icon="heart"
+          ></button>
+          <button
+            id="previous"
+            aria-label="previous"
+            title="previous"
+            data-icon="previous"
+          ></button
+          ><button id="play-pause" aria-label="play" title="play" data-icon="play"></button
+          ><button id="next" aria-label="next" title="next" data-icon="next"></button>
+          <button
+            id="now-playlist"
+            aria-label="add to playlist"
+            data-icon="playlist"
+          ></button>
+        </div>
+        <input
+          id="seek"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0"
+          aria-label="seek"
+          disabled
+        />
+      </div>
+      <div class="music-extras">
+        <button
+          id="repeat"
+          aria-label="repeat"
+          title="repeat"
+          aria-pressed="false"
+          data-icon="repeat"
+        ></button>
+        <button
+          id="download-song"
+          aria-label="download"
+          title="download"
+          data-icon="download"
+        ></button>
+        <button id="open-queue" aria-label="queue" title="queue" data-icon="queue"></button>
+        <button id="mute" aria-label="mute" title="mute" data-icon="volume"></button
+        ><input
+          id="volume"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.8"
+          aria-label="volume"
+        /><button
+          id="open-lyrics"
+          aria-label="lyrics"
+          title="lyrics"
+          aria-expanded="false"
+          aria-controls="lyrics-view"
+          data-icon="lyrics"
+        ></button>
+      </div>
+      <p id="playback-status" role="status" aria-live="polite"></p>
+    </section>
+    <dialog id="playlist-dialog" class="music-dialog" aria-labelledby="playlist-dialog-title">
+      <div class="dialog-heading">
+        <h2 id="playlist-dialog-title">playlist</h2>
+        <button
+          id="close-playlist-dialog"
+          aria-label="close"
+          data-icon="close"
+        ></button>
+      </div>
+      <div id="playlist-choices"></div>
+      <form id="playlist-form">
+        <label for="playlist-name">name</label
+        ><input id="playlist-name" maxlength="80" required autocomplete="off" /><label
+          for="playlist-description"
+          >description</label
+        ><textarea
+          id="playlist-description"
+          maxlength="300"
+          rows="2"
+          placeholder="optional"
+        ></textarea
+        ><button type="submit" id="save-playlist">new playlist</button>
+      </form>
+    </dialog>
+    <p id="music-notice" class="music-notice" role="status" aria-live="polite"></p>
+    <audio id="music-audio" preload="none"></audio>
+    <script src="/js/title.js"></script>
+    <script src="/js/panic.js"></script>
+    <script src="/js/ex.js"></script>
+    <script type="module" src="/js/nav.js"></script>
+    <script src="/api/music/hls.js"></script>
+    <script type="module" src="/js/music/main.js"></script>
+<script src="/js/ads.js"></script>
+<script src="/js/theme.js"></script>
+
+<script>try{var sv=localStorage.getItem("selectedTitle");if(sv){sv=JSON.parse(sv);if(sv&&sv.title){document.title=sv.title;var iu=sv.icon||"/png/logo.png",io=document.querySelectorAll("link[rel*=\'icon\']");for(var ik=0;ik<io.length;ik++)if(io[ik].parentNode)io[ik].parentNode.removeChild(io[ik]);var il=document.createElement("link");il.rel="icon";il.href=iu;document.head.appendChild(il)}}}catch(_){}</script>
+</body>
+</html>

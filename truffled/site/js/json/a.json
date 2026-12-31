@@ -1,0 +1,208 @@
+{
+  "games": [
+    {
+      "name": "Youtube",
+      "readingsUrl": "youtube.com",
+      "thumbnail": "png/apps/youtube.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Facebook",
+      "readingsUrl": "https://www.facebook.com/",
+      "thumbnail": "/png/apps/facebook.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "WhatsApp",
+      "readingsUrl": "https://www.whatsapp.com/",
+      "thumbnail": "/png/apps/whatsapp.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Twitter",
+      "readingsUrl": "https://x.com/",
+      "thumbnail": "/png/apps/twitter.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Wikipedia",
+      "readingsUrl": "https://www.wikipedia.org/",
+      "thumbnail": "/png/apps/wikipedi.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Tiktok",
+      "readingsUrl": "https://www.tiktok.com/",
+      "thumbnail": "png/apps/tiktok.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Amazon",
+      "readingsUrl": "https://www.amazon.com/",
+      "thumbnail": "png/apps/amazon.webp",  
+      "frameType": "iframe"
+    },
+    {
+      "name": "Netflix",
+      "readingsUrl": "https://www.netflix.com/",
+      "thumbnail": "/png/apps/netflix.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Telegram",
+      "readingsUrl": "https://web.telegram.org/",
+      "thumbnail": "/png/apps/telegram.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Pinterest",
+      "readingsUrl": "https://www.pinterest.com/",
+      "thumbnail": "png/apps/pinterest.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Spotify",
+      "readingsUrl": "https://open.spotify.com/",
+      "thumbnail": "/png/apps/spotify.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Twitch",
+      "readingsUrl": "https://www.twitch.tv/",
+      "thumbnail": "/png/apps/twitch.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "ebay",
+      "readingsUrl": "https://www.ebay.com/",
+      "thumbnail": "/png/apps/ebay.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Disney Plus",
+      "readingsUrl": "https://www.disneyplus.com/",
+      "thumbnail": "/png/apps/disney.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Hulu",
+      "readingsUrl": "https://www.hulu.com/",
+      "thumbnail": "/png/apps/hulu.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Apple Music",
+      "readingsUrl": "https://music.apple.com/us/new",
+      "thumbnail": "/png/apps/applemusic.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Facebook",
+      "readingsUrl": "https://www.facebook.com/",
+      "thumbnail": "/png/apps/facebook.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "PPV",
+      "readingsUrl": "https://ppv.st",
+      "thumbnail": "/png/apps/ppv.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Crunchyroll",
+      "readingsUrl": "https://www.crunchyroll.com/",
+      "thumbnail": "/png/apps/crunchyroll.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "SoundCloud",
+      "readingsUrl": "https://soundcloud.com/",
+      "thumbnail": "/png/apps/sc.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Paramount Plus",
+      "readingsUrl": "https://www.paramountplus.com/",
+      "thumbnail": "/png/apps/paramount.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "ESPN",
+      "readingsUrl": "https://www.espn.com/",
+      "thumbnail": "/png/apps/espn.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Peacock",
+      "readingsUrl": "https://www.peacocktv.com/",
+      "thumbnail": "/png/apps/peacock.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "VS Code",
+      "readingsUrl": "https://vscode.dev/",
+      "thumbnail": "/png/apps/vscode.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Fandom",
+      "readingsUrl": "https://www.fandom.com/",
+      "thumbnail": "/png/apps/fandom.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "1Flex",
+      "readingsUrl": "https://1flex.org/",
+      "thumbnail": "/png/apps/1flex.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Crazy Games",
+      "readingsUrl": "https://www.crazygames.com/",
+      "thumbnail": "/png/apps/crazygames.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Webtoon",
+      "readingsUrl": "https://www.webtoon.com/",
+      "thumbnail": "/png/apps/webtoon.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Geforce Now",
+      "readingsUrl": "https://play.geforcenow.com/mall/",
+      "thumbnail": "/png/apps/gefore.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Gauth",
+      "readingsUrl": "https://www.gauthmath.com/",
+      "thumbnail": "png/apps/guath.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "FMHY",
+      "readingsUrl": "https://www.fmhy.net/",
+      "thumbnail": "/png/apps/fmhy.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Bandlab",
+      "readingsUrl": "https://www.bandlab.com/",
+      "thumbnail": "/png/apps/bandlab.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Gofile",
+      "readingsUrl": "https://gofile.io/",
+      "thumbnail": "/png/apps/gofile.webp",
+      "frameType": "iframe"
+    },
+    {
+      "name": "Homestuck",
+      "readingsUrl": "https://www.homestuck.com/",
+      "thumbnail": "/png/apps/homestick.webp",
+      "frameType": "iframe"
+    }
+  ]
+}

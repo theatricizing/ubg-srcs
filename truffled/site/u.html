@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#172626" />
+    <style>html{background:#121e1e}</style>
+    <meta name="robots" content="index, follow" />
+<link rel="preload" href="/fonts/sc-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sc-500.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/fonts/sc-600.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/css/style.css" />
+<link rel="stylesheet" href="/css/clip.css" />
+<link rel="stylesheet" href="/css/theme.css" />
+<script>window.gtag=window.gtag||function(){};</script>
+<meta name="title" content="US Government - Truffled" /> <meta name="description" content="US government lessons and study resources." /> <meta property="og:type" content="website" /> <meta property="og:url" content="/u" /> <meta property="og:title" content="US Government - Truffled" /> <meta property="og:description" content="US government lessons and study resources." /> <meta property="og:image" content="/png/logo.png" /> <meta property="og:site_name" content="Truffled" /> <meta name="twitter:card" content="summary_large_image" /> <meta name="twitter:url" content="/u" /> <meta name="twitter:title" content="US Government - Truffled" /> <meta name="twitter:description" content="US government lessons and study resources." /> <meta name="twitter:image" content="/png/logo.png" /> <link rel="canonical" href="/u" />
+<link rel="icon" type="image/png" href="/png/logo.png" />
+<title>US Government - Truffled</title>
+<script src="/js/language.js" defer></script>
+<script src="/js/ac.js" defer></script>
+
+</head>
+<body class="index-page">
+<script src="/js/sc.js"></script>
+    <div data-navigation></div>
+    <div class="content">
+      <div class="view-wrap is-loading" aria-busy="true">
+        <div
+          id="frame-loading"
+          class="frame-loading proxy-loading-screen"
+          role="status"
+          aria-live="polite"
+          data-i18n="iframe.loading"
+        >
+          loading...
+        </div>
+        <iframe
+          id="vf"
+          class="vf"
+          src="about:blank"
+          allow="autoplay; fullscreen; gamepad; cross-origin-isolated"
+        ></iframe>
+        <div class="bottom-bar">
+          <div class="view-tools">
+            <button type="button" id="fullscreen" class="view-btn" title="full">
+              <img class="view-ico" src="/png/fullscreen.svg" alt="" />
+            </button>
+            <button
+              type="button"
+              id="view-reload"
+              class="view-btn"
+              aria-label="reload"
+              title="reload"
+            >
+              <img class="view-ico" src="/png/refresh.svg" alt="" />
+            </button>
+            <button
+              type="button"
+              id="view-mute"
+              class="view-btn"
+              title="mute"
+              aria-label="mute"
+              aria-pressed="false"
+            >
+              <img class="view-ico" src="/png/sound.svg" alt="" />
+            </button>
+            <button
+              type="button"
+              id="copylink"
+              class="view-btn"
+              aria-label="copy link"
+              title="copy link"
+            >
+              <img class="view-ico" src="/png/link.svg" alt="" />
+            </button>
+            <button
+              type="button"
+              id="aboutblank"
+              class="view-btn"
+              aria-label="open in about:blank"
+              title="open in about:blank"
+            >
+              <img class="view-ico" src="/png/open.svg" alt="" />
+            </button>
+            <button
+              type="button"
+              id="view-save"
+              class="view-btn"
+              aria-label="download"
+              title="download"
+            >
+              <img class="view-ico" src="/png/download.svg" alt="" />
+            </button>
+            <button
+              type="button"
+              id="view-clip"
+              class="view-btn"
+              title="clips"
+              aria-label="clips"
+            >
+              <img class="view-ico" src="/png/clip.svg" alt="" />
+            </button>
+            <button
+              type="button"
+              id="view-pad"
+              class="view-btn"
+              title="controller"
+              aria-label="controller"
+            >
+              <img class="view-ico" src="/png/controller.svg" alt="" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="/js/panic.js"></script>
+    <script src="/js/title.js"></script>
+    <script src="/js/loader.js"></script>
+    <script>
+      (function () {
+        const frame = document.getElementById("vf");
+        if (!frame) return;
+        function syncGameFrameSize() {
+          try {
+            if (
+              frame.contentWindow &&
+              typeof frame.contentWindow.startGameCanvasResizePump === "function"
+            ) {
+              frame.contentWindow.startGameCanvasResizePump(12000);
+            }
+          } catch (_) {}
+        }
+        frame.addEventListener("load", function () {
+          [0, 100, 500, 1000, 2000, 5000].forEach(function (delay) {
+            setTimeout(syncGameFrameSize, delay);
+          });
+        });
+        window.addEventListener("resize", syncGameFrameSize);
+      })();
+</script>
+    <script>
+      document.getElementById("aboutblank").addEventListener("click", function () {
+        const iframe = document.getElementById("vf");
+        const currentUrl = iframe.src;
+        if (currentUrl && currentUrl !== "about:blank" && !currentUrl.includes("/404.html")) {
+          const win = window.open("about:blank");
+          const doc = win.document;
+          doc.open();
+          doc.close();
+          doc.title = "New Tab";
+          doc.body.style.margin = "0";
+          doc.body.style.overflow = "hidden";
+          const frame = doc.createElement("iframe");
+          frame.src = currentUrl;
+          frame.style.cssText =
+            "position:fixed;top:0;left:0;bottom:0;right:0;width:100%;height:100%;border:none;margin:0;padding:0;overflow:hidden;";
+          doc.body.appendChild(frame);
+        } else {
+          const aboutBlankBtn = document.getElementById("aboutblank");
+          aboutBlankBtn.classList.add("is-error");
+          setTimeout(() => {
+            aboutBlankBtn.classList.remove("is-error");
+          }, 1500);
+        }
+      });
+</script>
+    <script>
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "]") {
+          window.location.href = "/extra/la.mov";
+        }
+      });
+</script>
+    <script>
+      document.getElementById("copylink").addEventListener("click", function () {
+        const copyBtn = document.getElementById("copylink");
+        const iframe = document.getElementById("vf");
+        const currentUrl = iframe.src;
+        if (currentUrl && currentUrl !== "about:blank" && !currentUrl.includes("/404.html")) {
+          var _k = "truffled", _x = "";
+          for (var _i = 0; _i < currentUrl.length; _i++) _x += String.fromCharCode(currentUrl.charCodeAt(_i) ^ _k.charCodeAt(_i % _k.length));
+          var _b = btoa(_x).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "").split("").reverse().join("");
+          const fullUrl = window.location.origin + window.location.pathname + "?g=" + _b;
+          navigator.clipboard
+            .writeText(fullUrl)
+            .then(() => {
+              copyBtn.classList.add("copied");
+              setTimeout(() => {
+                copyBtn.classList.remove("copied");
+              }, 2000);
+            })
+            .catch(() => {
+              const textArea = document.createElement("textarea");
+              textArea.value = fullUrl;
+              document.body.appendChild(textArea);
+              textArea.select();
+              document.execCommand("copy");
+              document.body.removeChild(textArea);
+              copyBtn.classList.add("copied");
+              setTimeout(() => {
+                copyBtn.classList.remove("copied");
+              }, 2000);
+            });
+        } else {
+          copyBtn.classList.add("is-error");
+          setTimeout(() => {
+            copyBtn.classList.remove("is-error");
+          }, 1500);
+        }
+      });
+</script>
+    <script src="/js/vendor/mp4-muxer.min.js" defer></script>
+    <script src="/js/clip.js" defer></script>
+    <script src="/js/file.js" defer></script>
+    <script src="/js/fullscreen.js" defer></script>
+    <script src="/js/audio.js" defer></script>
+    <script type="module" src="/js/nav.js"></script>
+    <script src="/js/ex.js"></script>
+      <script src="/js/sel.js"></script>
+<script src="/js/ads.js"></script>
+<script src="/js/theme.js"></script>
+
+<script>try{var sv=localStorage.getItem("selectedTitle");if(sv){sv=JSON.parse(sv);if(sv&&sv.title){document.title=sv.title;var iu=sv.icon||"/png/logo.png",io=document.querySelectorAll("link[rel*=\'icon\']");for(var ik=0;ik<io.length;ik++)if(io[ik].parentNode)io[ik].parentNode.removeChild(io[ik]);var il=document.createElement("link");il.rel="icon";il.href=iu;document.head.appendChild(il)}}}catch(_){}</script>
+</body>
+</html>
