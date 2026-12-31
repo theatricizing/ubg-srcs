@@ -5,4 +5,5 @@ best proxies in here (ranked):<br><br>
 #1: achroma<br>
 #2: zenith<br>
 #3: iproxy<br>
-#4: 4games/4math
+#4: 4games/4math<br><br>
+stuff i won't add:<br>monoxide<br>proxyfox<br>brew<br><br>im not adding these because theyre cool and i like them ❤️<br><br>do you want your proxy removed from here? well if its bad and stupid and has zero purpose and is a zero-effort paste and steals info im not removing it but if its actually good i might, hmu on discord if you want me to remove it
