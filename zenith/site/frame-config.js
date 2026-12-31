@@ -1,0 +1,1 @@
+globalThis.zenithFrame = {"appOrigins":["http://localhost:8185","http://127.0.0.1:8185","https://ovhcloud.zenithtutor.org","https://tutoring.elkdistrict.help","https://zenithtutor.org","https://studies.elkdistrict.help"]};
