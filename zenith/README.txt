@@ -8,4 +8,4 @@ site/ is the app (compiled code, unchanged except the games address in zenith-si
 studies.elkdistrict.help, so it needs internet and their site being up.
 original-wrapper.html is the wrapper page that people use for static hosts.
 
-untested btw but there should be some useful code in there
+untested btw but there should be some useful code in there also some stuff is fetched from the server cus idk how to get all of it
