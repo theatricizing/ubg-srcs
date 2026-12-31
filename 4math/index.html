@@ -1,0 +1,4199 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8">
+<script>
+(function () {
+
+  
+  var cdns = [
+    "https://cdn.jsdelivr.net/gh/{user}/{repo}@{ref}/{path}",
+    "https://raw.githubusercontent.com/{user}/{repo}/{ref}/{path}",
+    "https://cdn.statically.io/gh/{user}/{repo}@{ref}/{path}"
+  ];
+  var KEY = 'gh_cdns', CHOICE = 'gh_cdn_choice', TIMEOUT = 6000, preferred = 0;
+  var listed = cdns.slice(), listeners = [];
+  var realFetch = window.fetch.bind(window);
+  var GH = /^https:\/\/(?:cdn|fastly|gcore|testingcf|originfastly|origin2|quantil)\.jsdelivr\.net\/gh\/([^\/]+)\/([^\/@]+)(?:@([^\/]+))?\/+([^?#]*)([?#].*)?$/i;
+
+  function valid(list) {
+    return Array.isArray(list) ? list.filter(function (t) {
+      return typeof t === 'string' && /^https:\/\//.test(t) && t.indexOf('{path}') > -1;
+    }) : [];
+  }
+  function use(list) {
+    list = valid(list);
+    if (!list.length) return;
+    listed = list;
+    var current = cdns[preferred];
+    // Keep built-ins at the end so a bad list can't remove every fallback.
+    cdns = list.concat(cdns.filter(function (t) { return list.indexOf(t) < 0; }));
+    preferred = Math.max(0, cdns.indexOf(current));
+  }
+  function build(t, m) {
+    var v = { user: m[1], repo: m[2], ref: m[3] || 'main', path: m[4].replace(/^\/+/, '') };
+    return t.replace(/\{(user|repo|ref|path)\}/g, function (_, k) { return v[k]; }) + (m[5] || '');
+  }
+  // CDN URLs for a jsDelivr URL, last known good one first.
+  function candidates(url) {
+    var m = String(url).match(GH);
+    if (!m) return null;
+    var order = cdns.map(function (_, i) { return i; });
+    order.splice(preferred, 1);
+    order.unshift(preferred);
+    return order.map(function (i) { return { i: i, url: build(cdns[i], m) }; });
+  }
+  function rewrite(text) {
+    if (cdns[preferred].indexOf('//cdn.jsdelivr.net/') > -1) return text;
+    return text.replace(/https:\/\/cdn\.jsdelivr\.net\/gh\/[^\s"'<>()\\`]+/g, function (u) {
+      var m = u.match(GH);
+      return m ? build(cdns[preferred], m) : u;
+    });
+  }
+
+  function notify() { listeners.forEach(function (f) { f(); }); }
+  // The jsDelivr address an element asked for, before we pointed it at another CDN.
+  function original(el) {
+    var src = el.getAttribute('src');
+    if (el._ghSet !== src) { el._ghOriginal = src; el._ghTried = null; }
+    return el._ghOriginal;
+  }
+  function point(el, url) {
+    el._ghSet = url;
+    el.setAttribute('src', url);
+  }
+  function apply(el) {
+    var list = candidates(original(el));
+    if (!list) return;
+    el._ghTried = null;
+    if (el.getAttribute('src') !== list[0].url) point(el, list[0].url);
+  }
+  function applyAll(root) {
+    if (root.matches && root.matches('img[src],video[src]')) apply(root);
+    if (root.querySelectorAll) root.querySelectorAll('img[src],video[src]').forEach(apply);
+  }
+  function choose() {
+    var saved;
+    try { saved = localStorage.getItem(CHOICE); } catch (e) {}
+    var i = cdns.indexOf(saved);
+    if (i < 0) return;
+    preferred = i;
+    applyAll(document);
+  }
+
+  // Used by the fallbacks section in Settings.
+  window.ghCdns = {
+    list: function () {
+      var out = listed.slice();
+      if (out.indexOf(cdns[preferred]) < 0) out.push(cdns[preferred]);
+      return out;
+    },
+    current: function () { return cdns[preferred]; },
+    select: function (t) {
+      var i = cdns.indexOf(t);
+      if (i < 0) return;
+      preferred = i;
+      try { localStorage.setItem(CHOICE, t); } catch (e) {}
+      applyAll(document);
+      notify();
+    },
+    onChange: function (f) { listeners.push(f); }
+  };
+
+  // New images and videos start on the selected CDN.
+  new MutationObserver(function (changes) {
+    if (cdns[preferred].indexOf('//cdn.jsdelivr.net/') > -1) return;
+    changes.forEach(function (c) { c.addedNodes.forEach(applyAll); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  function attempt(url, opts) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, TIMEOUT);
+    // No custom headers: they trigger a CORS preflight that some CDNs reject.
+    return realFetch(url, { cache: opts && opts.cache, signal: ctl.signal }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      // A filter's block page can return 200, so check that JSON really is JSON.
+      if (/\.json($|[?#])/i.test(url)) return r.clone().json().then(function () { return r; });
+      return r;
+    }).finally(function () { clearTimeout(timer); });
+  }
+
+  window.fetch = function (input, opts) {
+    var list = typeof input === 'string' && (!opts || !opts.method || opts.method === 'GET') && candidates(input);
+    if (!list) return realFetch(input, opts);
+    var unreachable = {};
+    return (function next(n, lastError) {
+      if (n >= list.length) return Promise.reject(lastError);
+      var c = list[n];
+      return attempt(c.url, opts).then(function (r) {
+        // Only switch CDNs if the preferred one failed for a reason other than a missing file.
+        if (n && unreachable[list[0].i]) { preferred = c.i; notify(); }
+        return r;
+      }, function (err) {
+        // jsDelivr answers 403 for files over its size limit; that is not an outage
+        if (!/^HTTP 40[34]$/.test(err.message)) unreachable[c.i] = true;
+        return next(n + 1, err);
+      });
+    })(0);
+  };
+
+  // Images and videos: swap to the next CDN before the element's own onerror hides it.
+  window.addEventListener('error', function (e) {
+    var el = e.target;
+    if (!el || !/^(IMG|VIDEO)$/.test(el.tagName)) return;
+    var list = candidates(original(el));
+    if (!list) return;
+    el._ghTried = el._ghTried || [el.src];
+    for (var n = 0; n < list.length; n++) {
+      if (el._ghTried.indexOf(list[n].url) < 0) {
+        el._ghTried.push(list[n].url);
+        e.stopImmediatePropagation();
+        point(el, list[n].url);
+        return;
+      }
+    }
+  }, true);
+
+  choose();
+  window.ghRewrite = rewrite;
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>4 Math Tutoring</title>
+<meta name="description" content="4 Math Tutoring — math learning resources.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="4 Math Tutoring">
+<meta property="og:description" content="4 Math Tutoring — math learning resources.">
+<meta name="theme-color" content="#000000">
+
+
+<script>
+
+(function() {
+
+  
+  var CONFIGS = {
+
+   
+    DEFAULT: {
+      siteName:     '4 Math Tutoring',
+      logoSrc:      'https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/logo2.png',
+      footerText:   '4 Math Tutoring',
+      searchPlaceholder: 'Search items...',
+      showDiscord:  true,
+      showSettings: true
+    },
+
+    
+    ALT: {
+      siteName:     '4 Math Tutoring',
+      logoSrc:      'https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/logo2.png',
+      footerText:   '4 Math Tutoring',
+      searchPlaceholder: 'Search items...',
+      showDiscord:  true,
+      showSettings: true
+    }
+
+  };
+
+  
+  var ALT_CITIES = [
+    'Pearland|TX',
+    'Houston|TX'
+  ];
+
+  
+  function applyConfig(cfg) {
+    window.SITE_CONFIG = cfg;
+
+   
+    document.title = '4 Math Tutoring';
+    function applyDOM() {
+
+      var logoImg = document.getElementById('logo-img');
+      if (logoImg) logoImg.src = cfg.logoSrc;
+
+
+      var logoText = document.getElementById('logo-text');
+      if (logoText) logoText.textContent = cfg.siteName;
+
+      
+      var footer = document.getElementById('site-footer-text');
+      if (footer) footer.textContent = cfg.footerText;
+
+     
+      var search = document.getElementById('searchInput');
+      if (search) search.placeholder = cfg.searchPlaceholder;
+
+      
+      if (!cfg.showDiscord) {
+        document.querySelectorAll('.nav-discord-link').forEach(function(el) {
+          el.style.display = 'none';
+        });
+      }
+
+     
+      if (!cfg.showSettings) {
+        var settingsBtn = document.getElementById('settings-open-btn');
+        if (settingsBtn) settingsBtn.style.display = 'none';
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyDOM);
+    } else {
+      applyDOM();
+    }
+  }
+
+  
+  applyConfig(CONFIGS.DEFAULT);
+
+  
+  var STATE_ABBR = {
+    'Alabama':'AL','Alaska':'AK','Arizona':'AZ','Arkansas':'AR','California':'CA',
+    'Colorado':'CO','Connecticut':'CT','Delaware':'DE','Florida':'FL','Georgia':'GA',
+    'Hawaii':'HI','Idaho':'ID','Illinois':'IL','Indiana':'IN','Iowa':'IA','Kansas':'KS',
+    'Kentucky':'KY','Louisiana':'LA','Maine':'ME','Maryland':'MD','Massachusetts':'MA',
+    'Michigan':'MI','Minnesota':'MN','Mississippi':'MS','Missouri':'MO','Montana':'MT',
+    'Nebraska':'NE','Nevada':'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM',
+    'New York':'NY','North Carolina':'NC','North Dakota':'ND','Ohio':'OH','Oklahoma':'OK',
+    'Oregon':'OR','Pennsylvania':'PA','Rhode Island':'RI','South Carolina':'SC',
+    'South Dakota':'SD','Tennessee':'TN','Texas':'TX','Utah':'UT','Vermont':'VT',
+    'Virginia':'VA','Washington':'WA','West Virginia':'WV','Wisconsin':'WI','Wyoming':'WY'
+  };
+
+ 
+  var DEFAULT_VIDEO_SRC = 'https://ik.imagekit.io/0xbchpdqyk/theloadingscreen.mp4';
+  var ALT_VIDEO_SRC     = 'https://ik.imagekit.io/0xbchpdqyk/theloadingscreen.mp4';
+
+  function setLoadingVideo(src) {
+    var vid = document.getElementById('vw-loading-video');
+    if (!vid) return;
+    vid.style.display = '';
+    vid.dataset.src = src;
+    
+    if (vid.src && vid.src !== 'about:blank') {
+      vid.src = src;
+    }
+  }
+
+
+  document.addEventListener('keydown', function(e) {
+    if (e.altKey && (e.key === 'k' || e.key === 'K')) {
+      applyConfig(CONFIGS.DEFAULT);
+      setLoadingVideo(DEFAULT_VIDEO_SRC);
+      console.log('[GEO] Alt+K override — default branding restored');
+    }
+  });
+})();
+</script>
+<script>
+(function() {
+  var sid = new URLSearchParams(window.location.search).get('sid') || '';
+  if (!sid) return;
+  function wipe() {
+    document.head.innerHTML = '<style>*{margin:0;padding:0;box-sizing:border-box;}html,body{height:100%;background:#000;}#kick-msg{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;z-index:999999;font-family:monospace;}</style>';
+    document.body.innerHTML = '<div id="kick-msg"><p style="color:#ff416c;font-size:1.2rem;">You have been removed.</p><a href="/" style="color:#4facfe;font-size:.9rem;">Return home</a></div>';
+    document.querySelectorAll('iframe').forEach(function(f){ f.src='about:blank'; });
+  }
+  function check() {
+    fetch('/kick-check', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ sessionId: sid })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (d.kicked) { wipe(); return; }
+      setTimeout(check, 2000);
+    })
+    .catch(function(){ setTimeout(check, 3000); });
+  }
+  setTimeout(check, 1000);
+})();
+</script>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<style>
+  :root {
+    --theme-hue: 186;
+    --bg-color: #000000;
+    --card-bg: hsl(var(--theme-hue), 16%, 13%);
+    --text-main: #ffffff;
+    --text-dim: #94a3b8;
+    --accent-glow: linear-gradient(135deg, hsl(calc(var(--theme-hue) - 145), 100%, 61%), hsl(var(--theme-hue), 97%, 66%));
+    --border-dim: rgba(148, 163, 184, 0.16);
+    --border-hover: rgba(148, 163, 184, 0.5);
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    font-family: 'Fredoka', sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+
+  header.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    box-sizing: border-box;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.35) !important;
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 1px 0 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  header.site-header h1 {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    line-height: 1;
+  }
+
+  header.site-header .card {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px 18px;
+    margin: 0;
+    vertical-align: middle;
+  }
+
+
+  .tutoring-placeholder-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #172126;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    min-width: 0;
+    max-width: 180px;
+    width: 100%;
+    text-decoration: none;
+    color: #fff;
+    cursor: default;
+  }
+  .tutoring-placeholder-card img.tutoring-placeholder-image {
+    display: block !important;
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+    background: #fff;
+    margin: 0;
+    border-radius: 0;
+    flex-shrink: 0;
+  }
+  .tutoring-placeholder-title {
+    padding: 10px 6px 12px;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 180px));
+    gap: 20px;
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+    justify-content: center;
+  }
+
+  .card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 180px;
+    min-width: 0;
+    background: transparent;
+    border-radius: 14px;
+    padding: 0;
+    text-align: center;
+    border: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    text-decoration: none;
+    color: inherit;
+    will-change: transform;
+    contain: layout style;
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .card:hover, .card:focus {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  .card h3 { margin: 0; font-weight: 600; }
+  .card p { color: var(--text-dim); font-size: 0.9rem; }
+
+  .use-count-badge {
+    display: block;
+    font-size: 11px;
+    font-family: 'Fredoka', sans-serif;
+    color: #fff;
+    height: 16px;
+    line-height: 16px;
+    margin-top: 2px;
+    overflow: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .use-count-badge.has-count {
+    color: #fff;
+  }
+  .use-count-badge.loading {
+    color: rgba(255,255,255,0.5);
+  }
+
+  @media (max-width: 600px) {
+    .item-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+  }
+
+  img:not(.nav-icon-btn img):not(.vw-btn img):not(.site-logo):not(.card-img):not(.card-fav-indicator):not(.card-new-indicator):not(.search-icon) { display: none !important; }
+
+  .card-img {
+    display: block !important;
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 0;
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .card-img-placeholder {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 180px;
+    border-radius: 0;
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    user-select: none;
+  }
+ 
+  .card-title-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 8px 8px;
+    background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+    font-size: 0.88rem;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.25;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+  .card:hover .card-title-bar,
+  .card:focus .card-title-bar {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .card-title-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    text-align: center;
+  }
+  /* liquid-glass variant for title bar */
+  body.liquid-glass .card-title-bar {
+    background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, transparent 100%) !important;
+  }
+  .nav-icon-btn img, .vw-btn img, .site-logo, .search-icon { display: block !important; }
+  .site-logo { height: 72px; width: auto; max-width: none; margin-right: -9px; object-fit: contain; object-position: left center; }
+  .logo-hidden { display: none !important; }
+
+  .item-label {
+    display: block;
+    font-weight: 600;
+    color: white;
+  }
+
+  #vw-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    flex-direction: column;
+    background: #000;
+    display: flex;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    pointer-events: none;
+  }
+  #vw-viewer.open {
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  #vw-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    height: 56px;
+    background: #000;
+    flex-shrink: 0;
+    border-bottom: 1px solid #1a1a1a;
+    gap: 10px;
+  }
+  body.liquid-glass #vw-header {
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-bottom-color: rgba(255,255,255,0.07);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  #vw-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+  }
+
+  #vw-header-btns {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .vw-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-dim);
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    flex-shrink: 0;
+    outline: none;
+    user-select: none;
+    padding: 0;
+  }
+  .vw-btn:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+  }
+  .vw-btn:focus, .vw-btn:active, .vw-btn:focus-visible {
+    outline: none; box-shadow: none;
+  }
+  .vw-btn img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .vw-btn-fav.active {
+    border-color: rgba(245,197,24,0.5);
+    background: rgba(245,197,24,0.08);
+  }
+  .vw-btn-fav.active img { filter: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1); }
+
+  #vw-mute-btn.active {
+    border-color: rgba(239,68,68,0.5);
+    background: rgba(239,68,68,0.08);
+  }
+  body.liquid-glass #vw-mute-btn.active {
+    background: rgba(239,68,68,0.1) !important;
+    border-color: rgba(239,68,68,0.4) !important;
+  }
+
+  #vw-view-area {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #000;
+  }
+  #vw-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+
+  #vw-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: none;
+    opacity: 1;
+    overflow: hidden;
+    background: #000;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 1s ease;
+  }
+  #vw-loading.fade-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+  #vw-loading-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    filter: none;
+  }
+  .loading-label {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    padding: 5px 8px;
+    color: #fff;
+    background: rgba(0,0,0,.7);
+    font: 12px monospace;
+  }
+
+  #vw-console {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    height: 190px;
+    max-height: 35vh;
+    min-height: 120px;
+    flex-direction: column;
+    background: #101719;
+    color: #dbe5e7;
+    border-top: 1px solid #344448;
+    font: 12px/1.45 Consolas, Monaco, monospace;
+    transform: translateY(100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.28s;
+  }
+  #vw-console.open {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+  }
+  #vw-console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #1c2526;
+    border-bottom: 1px solid #344448;
+    font: 600 13px 'Fredoka', sans-serif;
+  }
+  #vw-console-output { overflow: auto; padding: 9px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .vw-console-line { padding: 2px 0; color: #b8c8cc; }
+  .vw-console-line.warn { color: #f0c674; }
+  .vw-console-line.error { color: #ff8b8b; }
+
+  .card.fav-card {
+    border-color: rgba(245, 197, 24, 0.4);
+  }
+
+  .card-fav-indicator {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    display: none;
+    z-index: 10;
+    filter: drop-shadow(0 1px 4px rgba(0,0,0,0.75));
+    pointer-events: none;
+  }
+  .card.fav-card .card-fav-indicator {
+    display: block;
+  }
+  .card-new-indicator {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    z-index: 10;
+    filter: drop-shadow(0 1px 4px rgba(0,0,0,0.75));
+    pointer-events: none;
+  }
+  /* sit beside the favorite icon instead of on top of it */
+  .card.fav-card .card-new-indicator { left: 40px; }
+  html.no-new-badge .card-new-indicator { display: none !important; }
+
+  .nav-icon-btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-dim);
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  button.nav-icon-btn {
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    appearance: none;
+  }
+  .nav-icon-btn:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+  }
+  .nav-icon-btn img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  #settings-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    pointer-events: none;
+  }
+  #settings-panel.open {
+    transform: translateY(0);
+    pointer-events: all;
+  }
+  #settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 56px;
+    background: #000;
+    border-bottom: 1px solid #1a1a1a;
+    flex-shrink: 0;
+    gap: 12px;
+  }
+  #settings-header-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+  #settings-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+  .settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .settings-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding-bottom: 6px;
+    border-bottom: 1px solid #1f292a;
+  }
+  .settings-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .settings-row-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .settings-row-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  #open-about-blank-btn {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-dim);
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  #open-about-blank-btn:hover { border-color: var(--border-hover); }
+  #open-about-blank-btn:focus, #open-about-blank-btn:active, #open-about-blank-btn:focus-visible { outline: none; box-shadow: none; }
+
+  #theme-hue-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 12px;
+    border-radius: 8px;
+    outline: none;
+    cursor: pointer;
+    background: linear-gradient(to right,
+      hsl(0,80%,55%), hsl(30,80%,55%), hsl(60,80%,55%), hsl(90,80%,55%),
+      hsl(120,80%,55%), hsl(150,80%,55%), hsl(180,80%,55%), hsl(210,80%,55%),
+      hsl(240,80%,55%), hsl(270,80%,55%), hsl(300,80%,55%), hsl(330,80%,55%),
+      hsl(360,80%,55%));
+    border: 2px solid var(--border-dim);
+  }
+  #theme-hue-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #000;
+    box-shadow: 0 0 6px rgba(0,0,0,0.6);
+    cursor: pointer;
+  }
+  #theme-hue-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid #000;
+    box-shadow: 0 0 6px rgba(0,0,0,0.6);
+    cursor: pointer;
+  }
+  #theme-hue-preview {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 4px;
+  }
+  #theme-hue-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 2px solid var(--border-dim);
+    flex-shrink: 0;
+  }
+  #theme-hue-value {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: monospace;
+  }
+
+  #panic-key-display {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #panic-key-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-dim);
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 15px;
+    color: #fff;
+    min-width: 48px;
+    text-align: center;
+  }
+  #panic-key-btn {
+    padding: 6px 16px;
+    border-radius: 10px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-dim);
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  #panic-key-btn:hover { border-color: var(--border-hover); transform: translateY(-1px); box-shadow: none; }
+  #panic-key-btn:focus, #panic-key-btn:active, #panic-key-btn:focus-visible { outline: none; box-shadow: none; }
+  #panic-key-btn.listening {
+    border-color: var(--border-dim);
+    color: #fff;
+    background: var(--card-bg);
+    box-shadow: none;
+    animation: none;
+  }
+  #panic-key-clear {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: transparent;
+    border: 2px solid rgba(255,80,80,0.3);
+    color: #ff8b8b;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  #panic-key-clear:hover { border-color: rgba(255,80,80,0.7); }
+
+  #page-title-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-dim);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #page-title-input:focus { border-color: var(--border-hover); }
+  #page-title-input::placeholder { color: var(--text-dim); }
+  #page-title-save {
+    align-self: flex-start;
+    padding: 8px 20px;
+    border-radius: 10px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-dim);
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  #page-title-save:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+  #page-title-feedback {
+    font-size: 12px;
+    color: #fff;
+    min-height: 16px;
+    transition: opacity 0.3s;
+  }
+
+  .vanta-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 0;
+  }
+  #vanta-toggle, #logo-toggle {
+    width: 60px;
+    height: 32px;
+    border-radius: 99px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-dim);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.35s cubic-bezier(0.4,0,0.2,1),
+                border-color 0.35s cubic-bezier(0.4,0,0.2,1),
+                box-shadow 0.35s cubic-bezier(0.4,0,0.2,1);
+    outline: none;
+  }
+  #vanta-toggle:focus-visible, #logo-toggle:focus-visible {
+    box-shadow: 0 0 0 3px hsl(var(--theme-hue), 70%, 50%, 0.4);
+  }
+  #vanta-toggle.on, #logo-toggle.on {
+    background: hsl(var(--theme-hue), 65%, 32%);
+    border-color: hsl(var(--theme-hue), 65%, 52%);
+    box-shadow: 0 0 14px hsl(var(--theme-hue), 80%, 45%, 0.45),
+                inset 0 0 8px hsl(var(--theme-hue), 80%, 55%, 0.15);
+  }
+  #vanta-thumb, #logo-thumb {
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #64748b;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    transform: translateY(-50%);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                background 0.35s cubic-bezier(0.4,0,0.2,1),
+                box-shadow 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  #vanta-toggle.on #vanta-thumb, #logo-toggle.on #logo-thumb {
+    transform: translateY(-50%) translateX(28px);
+    background: #fff;
+    box-shadow: 0 0 8px hsl(var(--theme-hue), 90%, 70%, 0.7),
+                0 1px 4px rgba(0,0,0,0.3);
+  }
+  #vanta-toggle::after, #logo-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 99px;
+    border: 2px solid hsl(var(--theme-hue), 70%, 55%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  #vanta-toggle.ping::after, #logo-toggle.ping::after {
+    animation: vanta-ping 0.5s cubic-bezier(0,0,0.2,1) forwards;
+  }
+  @keyframes vanta-ping {
+    0%   { opacity: 0.7; transform: scale(1); }
+    100% { opacity: 0;   transform: scale(1.25); }
+  }
+  #vanta-toggle-label, #logo-toggle-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dim);
+    transition: color 0.3s;
+    min-width: 24px;
+  }
+  #vanta-toggle.on ~ #vanta-toggle-label, #logo-toggle.on ~ #logo-toggle-label {
+    color: hsl(var(--theme-hue), 70%, 65%);
+  }
+
+  .vanta-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .vanta-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .vanta-slider-row label {
+    font-size: 12px;
+    color: var(--text-dim);
+    width: 70px;
+    flex-shrink: 0;
+  }
+  .vanta-slider-row input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 6px;
+    border-radius: 4px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-dim);
+    outline: none;
+    cursor: pointer;
+  }
+  .vanta-slider-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: hsl(var(--theme-hue), 60%, 60%);
+    border: 2px solid #000;
+    cursor: pointer;
+  }
+  .vanta-slider-row input[type=range]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: hsl(var(--theme-hue), 60%, 60%);
+    border: 2px solid #000;
+    cursor: pointer;
+  }
+  .vanta-slider-row .vanta-val {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: monospace;
+    width: 32px;
+    text-align: right;
+  }
+
+  body.liquid-glass .card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  body.liquid-glass .card:hover {
+    box-shadow: 0 4px 18px rgba(0,0,0,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.16) !important;
+  }
+  body.liquid-glass .vw-btn,
+  body.liquid-glass .nav-icon-btn,
+  body.liquid-glass #open-about-blank-btn,
+  body.liquid-glass #page-title-save,
+  body.liquid-glass #panic-key-btn,
+  body.liquid-glass #panic-key-clear,
+  body.liquid-glass #searchInput {
+    background: rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(12px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+    border: 2px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25),
+                inset 0 1px 0 rgba(255,255,255,0.1) !important;
+    transition: transform 0.2s ease, border-color 0.2s ease,
+                box-shadow 0.2s ease, background 0.2s ease !important;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1 1 200px;
+    max-width: 260px;
+    min-width: 160px;
+  }
+  .search-wrap .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+  }
+  #searchInput {
+    padding-left: 36px !important;
+  }
+  body.liquid-glass .vw-btn:hover,
+  body.liquid-glass .nav-icon-btn:hover,
+  body.liquid-glass #open-about-blank-btn:hover,
+  body.liquid-glass #page-title-save:hover,
+  body.liquid-glass #panic-key-btn:hover,
+  body.liquid-glass #searchInput:focus {
+    background: rgba(255, 255, 255, 0.11) !important;
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3),
+                inset 0 1px 0 rgba(255,255,255,0.18) !important;
+  }
+  body.liquid-glass .card.fav-card {
+    border-color: rgba(245, 197, 24, 0.35) !important;
+  }
+  body.liquid-glass .vw-btn-fav.active {
+    background: rgba(245, 197, 24, 0.1) !important;
+    border-color: rgba(245, 197, 24, 0.4) !important;
+  }
+  body.liquid-glass #panic-key-clear {
+    background: rgba(255, 80, 80, 0.06) !important;
+    border-color: rgba(255, 80, 80, 0.25) !important;
+  }
+  body.liquid-glass #panic-key-clear:hover {
+    background: rgba(255, 80, 80, 0.12) !important;
+    border-color: rgba(255, 80, 80, 0.5) !important;
+  }
+  body.liquid-glass .use-count-badge {
+    background: transparent !important;
+  }
+
+  
+  body.no-use-counts .use-count-badge { display: none !important; max-height: 0 !important; }
+  body.no-use-counts #sort-uses-toggle {
+    opacity: 0.35;
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  body.no-use-counts #sort-uses-label { opacity: 0.35; }
+</style>
+
+
+
+<style>.settings-section:has(#ads-toggle){display:none!important}</style>
+</head><body>
+<div id="site-preloader" style="display:none;position:fixed;inset:0;z-index:99999;background:#000;"><div id="preload-status" style="color:#fff;padding:10px;font-family:monospace;font-size:13px;"></div></div>
+
+<script>
+  window.CONTENT_API = 'https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main';
+</script>
+
+<script>
+window.__cachedItems = null;
+window.useCountsFullyLoaded = false;
+window.useCountingEnabled = true;
+</script>
+
+<script>
+(function() {
+  var el = document.getElementById('preload-status');
+  var urls = ['https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/logo2.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/morelinks.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/ai.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/chat.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/favorite.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/reload.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/newtab.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/download.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/close.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/settings.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/partners.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/cinemaicon.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/discord.png','https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/fullscreen.png'];
+  var imgDone = 0;
+  var finished = false;
+  function log(t) { el.innerHTML += t + '<br>'; }
+  function tryDone() { if (imgDone >= urls.length && finished) setTimeout(function(){ document.getElementById('site-preloader').style.display = 'none'; }, 500); }
+  setTimeout(function() { document.getElementById('site-preloader').style.display = 'none'; }, 8000);
+  urls.forEach(function(u) {
+    var img = new Image();
+    img.onload = img.onerror = function() { log('loading image ' + (++imgDone) + '/' + urls.length); tryDone(); };
+    img.src = u;
+  });
+  fetchItems()
+    .then(function(d){
+      window.__cachedItems = d;
+      var cards = Array.isArray(d) ? d.length : '?';
+      log('loading cards ' + cards + '/' + cards);
+      finished = true;
+      tryDone();
+    }).catch(function(){ log('loading cards failed'); finished = true; tryDone(); });
+})();
+
+function fetchItems() {
+  if (!window.__delayedItemsPromise) {
+    window.__delayedItemsPromise = new Promise(function(resolve) {
+      setTimeout(resolve, 3000);
+    }).then(function() {
+      var cdn = 'https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/math.json';
+      return fetch(cdn, { cache: 'no-store' })
+        .then(function(r) { if (!r.ok) throw new Error('CDN error ' + r.status); return r.json(); })
+        .catch(function(err) {
+          var status = document.getElementById('preload-status');
+          if (status) status.innerHTML += 'CDN unavailable: ' + err.message + '<br>';
+          return Promise.reject(err);
+        });
+    });
+  }
+  return window.__delayedItemsPromise;
+}
+</script>
+
+<header class="site-header" style="color:white;padding:12px 20px;"><div style="display:flex;align-items:center;gap:8px;max-width:1400px;margin:0 auto;padding:0 20px;"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/logo2.png" alt="4 Math Tutoring" class="site-logo" id="logo-img"><span id="logo-text" class="logo-hidden" style="color:#fff;font-size:1.4rem;font-weight:700;letter-spacing:0.03em;">4 Math Tutoring</span><a href="https://tinyurl.com/4jhxjwdf" class="nav-icon-btn nav-discord-link" title="Discord Server" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/discord.png" alt="Discord"></a><a href="https://tinyurl.com/4jhxjwdf" class="nav-icon-btn nav-discord-link" title="More Links" target="_blank" rel="noopener noreferrer"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/morelinks.png" alt="Links"></a><button class="nav-icon-btn" id="partners-open-btn" onclick="partnersOpen()" title="Partners"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/partners.png" alt="Partners"></button><a href="about:blank" class="nav-icon-btn" title="Cinema"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/cinemaicon.png" alt="Cinema"></a><button class="nav-icon-btn" id="settings-open-btn" onclick="settingsOpen()" title="Settings"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/settings.png" alt="Settings"></button><a href="https://levitator-lagging-dynamic.ngrok-free.dev//ai.html" class="nav-icon-btn" title="Bot"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/ai.png" alt="Bot"></a><a href="https://levitator-lagging-dynamic.ngrok-free.dev//chat.html" class="nav-icon-btn" title="Chat"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/chat.png" alt="Chat"></a><div class="search-wrap" style="position:relative;flex:1 1 200px;max-width:260px;min-width:160px;"><img class="search-icon" src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/search.png" alt="" width="16" height="16" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:0.55;pointer-events:none;user-select:none;"><input type="text" id="searchInput" placeholder="Search items..." style="padding:8px 14px 8px 36px;font-size:14px;border-radius:10px;border:none;background:#1a1a1a;color:white;outline:none;width:100%;box-sizing:border-box;"></div><div id="itemCount" style="font-size:13px;color:#94a3b8;white-space:nowrap;flex-shrink:0;">
+ Showing <span id="shownCount">5</span> / <span id="totalCount">5</span> items
+ </div><div id="onlineCount" style="font-size:13px;color:#94a3b8;white-space:nowrap;">online: 0</div></div></header><main><div class="item-grid"><div class="tutoring-placeholder-card" aria-label="Math Tutoring loading placeholder"><img class="card-img tutoring-placeholder-image" src="https://ik.imagekit.io/4mathtutoringcdn/images%20(16).png" alt="School tutoring illustration"><div class="tutoring-placeholder-title">Math Tutoring</div></div><div class="tutoring-placeholder-card" aria-label="Algebra loading placeholder"><img class="card-img tutoring-placeholder-image" src="https://ik.imagekit.io/4mathtutoringcdn/images%20(16).png" alt="School tutoring illustration"><div class="tutoring-placeholder-title">Algebra</div></div><div class="tutoring-placeholder-card" aria-label="Geometry loading placeholder"><img class="card-img tutoring-placeholder-image" src="https://ik.imagekit.io/4mathtutoringcdn/images%20(16).png" alt="School tutoring illustration"><div class="tutoring-placeholder-title">Geometry</div></div><div class="tutoring-placeholder-card" aria-label="Homework Help loading placeholder"><img class="card-img tutoring-placeholder-image" src="https://ik.imagekit.io/4mathtutoringcdn/images%20(16).png" alt="School tutoring illustration"><div class="tutoring-placeholder-title">Homework Help</div></div><div class="tutoring-placeholder-card" aria-label="Practice loading placeholder"><img class="card-img tutoring-placeholder-image" src="https://ik.imagekit.io/4mathtutoringcdn/images%20(16).png" alt="School tutoring illustration"><div class="tutoring-placeholder-title">Practice</div></div></div><div style="text-align:center;margin-top:30px;"></div></main><div id="vw-viewer"><div id="vw-header"><span id="vw-title">title</span><div id="vw-header-btns"><button class="vw-btn vw-btn-fav" id="vw-fav-btn" onclick="vwToggleFav()" title="Favorite"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/favorite.png" alt="Favorite" onerror="this.style.display='none';this.parentNode.dataset.fallback='⭐';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button><button class="vw-btn" id="vw-mute-btn" onclick="vwToggleMute()" title="Mute game" aria-label="Mute game" aria-pressed="false"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/mute%20(1).png" alt="Mute" onerror="this.style.display='none';this.parentNode.textContent='🔇';"></button><button class="vw-btn" onclick="vwReload()" title="Reload"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/reload.png" alt="Reload" onerror="this.style.display='none';this.parentNode.dataset.fallback='↺';this.parentNode.style.fontSize='20px';this.parentNode.style.color='#94a3b8';"></button><button class="vw-btn" onclick="vwOpenTab()" title="Open in New Tab"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/newtab.png" alt="New Tab" onerror="this.style.display='none';this.parentNode.dataset.fallback='↗';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button><button class="vw-btn" onclick="vwDownload()" title="Download"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/download.png" alt="Download" onerror="this.style.display='none';this.parentNode.dataset.fallback='⬇';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button><button class="vw-btn" onclick="vwFullscreen()" title="Fullscreen"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/fullscreen.png" alt="Fullscreen" onerror="this.style.display='none';this.parentNode.dataset.fallback='⛶';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button><button class="vw-btn vw-btn-close" onclick="vwClose()" title="Close"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/close.png" alt="Close" onerror="this.style.display='none';this.parentNode.dataset.fallback='✕';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#ff416c';"></button></div></div><div id="vw-view-area"><div id="vw-loading"><video id="vw-loading-video" muted loop usesinline preload="none"
+ data-src="https://ik.imagekit.io/0xbchpdqyk/theloadingscreen.mp4"></video><div id="vw-loading-text" style="display:none;position:absolute;top:12px;right:16px;color:#fff;font-family:monospace;font-size:13px;">loading card...</div><div class="loading-label">LOADING...</div></div><iframe id="vw-iframe" src="about:blank" allowfullscreen allow="pointer-lock *; fullscreen *; gamepad *; autoplay *; clipboard-read *; clipboard-write *"></iframe></div><div id="vw-console" aria-hidden="true"><div id="vw-console-head"><span>Console</span></div><div id="vw-console-output" role="log" aria-live="polite"><div class="vw-console-line">loaded console</div></div></div></div><div id="settings-panel" aria-hidden="true"><div id="settings-header"><span id="settings-header-title">Settings</span><div style="display:flex;gap:8px;align-items:center;"><button class="vw-btn" onclick="settingsClose()" title="Close Settings"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/close.png" alt="Close"
+ onerror="this.style.display='none';this.parentNode.textContent='✕';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button></div></div><div id="settings-body"><div class="settings-section"><div class="settings-row"><div class="settings-row-title">accent color</div><div class="settings-row-desc">set accent color for button. make it look badass</div><input type="range" id="theme-hue-slider" min="0" max="360" value="186"><div id="theme-hue-preview"><div id="theme-hue-swatch"></div></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">vanta fog background</div><div class="settings-row-desc">animated fog effect that follows your accent color. looks sick but uses some gpu.</div><div class="vanta-toggle-row"><div id="vanta-toggle" onclick="vantaToggle()" role="switch" aria-checked="false" tabindex="0"><div id="vanta-thumb"></div></div><span id="vanta-toggle-label">off</span></div><div class="vanta-sliders" id="vanta-sliders" style="display:none;"><div class="vanta-slider-row"><label>blur</label><input type="range" id="vanta-blur" min="0" max="10" step="1" value="6"><span class="vanta-val" id="vanta-blur-val">6</span></div><div class="vanta-slider-row"><label>speed</label><input type="range" id="vanta-speed" min="1" max="20" step="1" value="12"><span class="vanta-val" id="vanta-speed-val">1.2</span></div><div class="vanta-slider-row"><label>zoom</label><input type="range" id="vanta-zoom" min="1" max="30" step="1" value="9"><span class="vanta-val" id="vanta-zoom-val">0.9</span></div></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">christmas theme</div><div class="settings-row-desc">red and green animated fog with fast, drifting snow flurries in the background.</div><div class="vanta-toggle-row"><div id="christmas-toggle" onclick="christmasToggle()" role="switch" aria-checked="false" tabindex="0"
+ style="width:60px;height:32px;border-radius:99px;background:var(--card-bg);border:2px solid var(--border-dim);position:relative;cursor:pointer;flex-shrink:0;transition:background 0.35s,border-color 0.35s,box-shadow 0.35s;outline:none;"><div id="christmas-thumb"
+ style="position:absolute;top:50%;left:3px;width:22px;height:22px;border-radius:50%;background:#64748b;box-shadow:0 1px 4px rgba(0,0,0,0.5);transform:translateY(-50%);transition:transform 0.35s,background 0.35s,box-shadow 0.35s;"></div></div><span id="christmas-toggle-label" style="font-size:14px;font-weight:600;color:var(--text-dim);min-width:24px;">off</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">logo style</div><div class="settings-row-desc">swap the logo image for plain white text.</div><div class="vanta-toggle-row"><div id="logo-toggle" onclick="logoToggle()" role="switch" aria-checked="false" tabindex="0"><div id="logo-thumb"></div></div><span id="logo-toggle-label">image</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">liquid glass</div><div class="settings-row-desc">applies a frosted glass blur to all buttons and cards across the whole site.</div><div class="vanta-toggle-row"><div id="lg-toggle" onclick="liquidGlassToggle()" role="switch" aria-checked="false" tabindex="0"
+ style="width:60px;height:32px;border-radius:99px;background:var(--card-bg);border:2px solid var(--border-dim);position:relative;cursor:pointer;flex-shrink:0;transition:background 0.35s cubic-bezier(0.4,0,0.2,1),border-color 0.35s cubic-bezier(0.4,0,0.2,1),box-shadow 0.35s cubic-bezier(0.4,0,0.2,1);outline:none;"><div id="lg-thumb"
+ style="position:absolute;top:50%;left:3px;width:22px;height:22px;border-radius:50%;background:#64748b;box-shadow:0 1px 4px rgba(0,0,0,0.5);transform:translateY(-50%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),background 0.35s,box-shadow 0.35s;"></div></div><span id="lg-toggle-label" style="font-size:14px;font-weight:600;color:var(--text-dim);transition:color 0.3s;min-width:24px;">off</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">disable tabs</div><div class="settings-row-desc">turns off the tab sidebar so games open one at a time. changing this reloads the site and closes open games.</div><div class="vanta-toggle-row"><div id="tabs-toggle" onclick="tabsToggle()" role="switch" aria-label="disable tabs" aria-checked="false" tabindex="0"><div></div></div><span id="tabs-toggle-label">off</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">sleep old tabs</div><div class="settings-row-desc">keeps only your most recent game loaded to cut lag. sleeping games reload when clicked and may lose unsaved progress.</div><div class="vanta-toggle-row"><div id="sleep-toggle" onclick="sleepToggle()" role="switch" aria-label="sleep old tabs" aria-checked="false" tabindex="0"><div></div></div><span id="sleep-toggle-label">off</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">disable ads</div><div class="settings-row-desc">stops the site's ad scripts from loading. changing this reloads the site and closes open games.</div><div class="vanta-toggle-row"><div id="ads-toggle" onclick="adsToggle()" role="switch" aria-label="disable ads" aria-checked="false" tabindex="0"><div></div></div><span id="ads-toggle-label">off</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">recently added badge</div><div class="settings-row-desc">marks games added in the last 14 days.</div><div class="vanta-toggle-row"><div id="new-toggle" onclick="newBadgeToggle()" role="switch" aria-label="recently added badge" aria-checked="true" tabindex="0"><div></div></div><span id="new-toggle-label">on</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">random game button</div><div class="settings-row-desc">shows the random game card before the other games.</div><div class="vanta-toggle-row"><div id="random-toggle" onclick="randomToggle()" role="switch" aria-label="random game button" aria-checked="true" tabindex="0"><div></div></div><span id="random-toggle-label">on</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">panic key</div><div class="settings-row-desc">panic key press that key to change tab instantly.</div><input type="url" id="panic-key-destination" placeholder="https://www.google.com" value="https://www.google.com" style="width:100%;box-sizing:border-box;padding:10px 14px;background:var(--card-bg);border:2px solid var(--border-dim);border-radius:10px;color:#fff;font-family:'Fredoka',sans-serif;font-size:15px;outline:none;"><div id="panic-key-display"><span id="panic-key-badge">—</span><button id="panic-key-btn" onclick="panicKeyListen()">Set Key</button><button id="panic-key-clear" onclick="panicKeyClear()">Clear</button></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">change page title</div><div class="settings-row-desc">tab cloak essentially. change page title name</div><input type="text" id="page-title-input" placeholder="e.g. Google Classroom" maxlength="120"><button id="page-title-save" onclick="pageTitleSave()">Apply Title</button><div id="page-title-feedback"></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">open in blank</div><div class="settings-row-desc">opens site in about blank :3</div><button id="open-about-blank-btn" onclick="openCurrentPageInBlank()">Open Page</button></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">use counting</div><div class="settings-row-desc">track and display how many times each item has been useed. turn off to hide all use counts and stop recording uses.</div><div class="vanta-toggle-row"><div id="use-count-toggle" onclick="useCountingToggle()" role="switch" aria-checked="true" tabindex="0"
+ style="width:60px;height:32px;border-radius:99px;background:var(--card-bg);border:2px solid var(--border-dim);position:relative;cursor:pointer;flex-shrink:0;transition:background 0.35s cubic-bezier(0.4,0,0.2,1),border-color 0.35s cubic-bezier(0.4,0,0.2,1),box-shadow 0.35s cubic-bezier(0.4,0,0.2,1);outline:none;"><div id="use-count-thumb"
+ style="position:absolute;top:50%;left:3px;width:22px;height:22px;border-radius:50%;background:#64748b;box-shadow:0 1px 4px rgba(0,0,0,0.5);transform:translateY(-50%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),background 0.35s,box-shadow 0.35s;"></div></div><span id="use-count-label" style="font-size:14px;font-weight:600;color:var(--text-dim);transition:color 0.3s;min-width:24px;">on</span></div></div></div><div class="settings-section"><div class="settings-row"><div class="settings-row-title">sort by most useed</div><div class="settings-row-desc">rank cards by total use count instead of alphabetically. favorites still float to the top.</div><div class="vanta-toggle-row"><div id="sort-uses-toggle" onclick="sortUsesToggle()" role="switch" aria-checked="false" tabindex="0"
+ style="width:60px;height:32px;border-radius:99px;background:var(--card-bg);border:2px solid var(--border-dim);position:relative;cursor:pointer;flex-shrink:0;transition:background 0.35s cubic-bezier(0.4,0,0.2,1),border-color 0.35s cubic-bezier(0.4,0,0.2,1),box-shadow 0.35s cubic-bezier(0.4,0,0.2,1);outline:none;"><div id="sort-uses-thumb"
+ style="position:absolute;top:50%;left:3px;width:22px;height:22px;border-radius:50%;background:#64748b;box-shadow:0 1px 4px rgba(0,0,0,0.5);transform:translateY(-50%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),background 0.35s,box-shadow 0.35s;"></div></div><span id="sort-uses-label" style="font-size:14px;font-weight:600;color:var(--text-dim);transition:color 0.3s;min-width:24px;">off</span></div></div></div><div class="settings-section" id="cdn-section"><div class="settings-row"><div class="settings-row-title">fallbacks</div><div class="settings-row-desc">pick which CDN loads your files. if it fails, the next one takes over.</div><div id="cdn-list" style="display:flex;flex-direction:column;gap:6px;"></div></div></div><script>
+(function () {
+  var box = document.getElementById('cdn-list');
+  function render() {
+    box.textContent = '';
+    window.ghCdns.list().forEach(function (t) {
+      var on = t === window.ghCdns.current();
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = t.split('/')[2] + (on ? ' (in use)' : '');
+      b.setAttribute('aria-pressed', String(on));
+      b.style.cssText = 'text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;color:#fff;background:' +
+        (on ? '#1f292a' : 'transparent') + ';border:1px solid ' + (on ? '#fff' : '#1f292a') + ';';
+      b.onclick = function () { window.ghCdns.select(t); };
+      box.appendChild(b);
+    });
+  }
+  window.ghCdns.onChange(render);
+  render();
+})();
+</script>
+</div></div><div id="bot-panel" aria-hidden="true" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;background:#000;transform:translateY(100%);transition:transform 0.28s cubic-bezier(0.32,0.72,0,1);pointer-events:none;"><div style="display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;background:#000;border-bottom:1px solid #1a1a1a;flex-shrink:0;gap:12px;"><span style="font-family:'Fredoka',sans-serif;font-size:18px;font-weight:600;color:#fff;">Bot</span><div style="display:flex;gap:8px;margin-left:auto;"><button class="vw-btn" onclick="panelReload('bot')" title="Reload"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/reload.png" alt="Reload" onerror="this.style.display='none';this.parentNode.dataset.fallback='↺';this.parentNode.style.fontSize='20px';this.parentNode.style.color='#94a3b8';"></button><button class="vw-btn" onclick="botClose()" title="Close"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/close.png" alt="Close" onerror="this.style.display='none';this.parentNode.textContent='✕';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button></div></div><iframe id="bot-iframe" src="about:blank" style="flex:1;border:none;display:block;" allowfullscreen
+ sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe></div><div id="chat-panel" aria-hidden="true" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;background:#000;transform:translateY(100%);transition:transform 0.28s cubic-bezier(0.32,0.72,0,1);pointer-events:none;"><div style="display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;background:#000;border-bottom:1px solid #1a1a1a;flex-shrink:0;gap:12px;"><span style="font-family:'Fredoka',sans-serif;font-size:18px;font-weight:600;color:#fff;">Chat</span><div style="display:flex;gap:8px;margin-left:auto;"><button class="vw-btn" onclick="panelReload('chat')" title="Reload"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/reload.png" alt="Reload" onerror="this.style.display='none';this.parentNode.dataset.fallback='↺';this.parentNode.style.fontSize='20px';this.parentNode.style.color='#94a3b8';"></button><button class="vw-btn" onclick="chatClose()" title="Close"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/close.png" alt="Close" onerror="this.style.display='none';this.parentNode.textContent='✕';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button></div></div><iframe id="chat-iframe" src="about:blank" style="flex:1;border:none;display:block;" allowfullscreen
+ sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe></div><div id="cinema-panel" aria-hidden="true" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;background:#000;transform:translateY(100%);transition:transform 0.28s cubic-bezier(0.32,0.72,0,1);pointer-events:none;"><div style="display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;background:#000;border-bottom:1px solid #1a1a1a;flex-shrink:0;gap:12px;"><span style="font-family:'Fredoka',sans-serif;font-size:18px;font-weight:600;color:#fff;">Cinema</span><div style="display:flex;gap:8px;margin-left:auto;"><button class="vw-btn" onclick="panelReload('cinema')" title="Reload"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/reload.png" alt="Reload" onerror="this.style.display='none';this.parentNode.dataset.fallback='↺';this.parentNode.style.fontSize='20px';this.parentNode.style.color='#94a3b8';"></button><button class="vw-btn" onclick="cinemaClose();if(document.documentElement.classList.contains('no-tabs'))cinemaUnload()" title="Close"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/close.png" alt="Close" onerror="this.style.display='none';this.parentNode.textContent='✕';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button></div></div><iframe id="cinema-iframe" src="about:blank" style="flex:1;border:none;display:block;" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen
+ sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation"></iframe></div><div id="partners-panel" aria-hidden="true" style="position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;background:#000;transform:translateY(100%);transition:transform 0.28s cubic-bezier(0.32,0.72,0,1);pointer-events:none;"><div style="display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;background:#000;border-bottom:1px solid #1a1a1a;flex-shrink:0;gap:12px;"><span style="font-family:'Fredoka',sans-serif;font-size:18px;font-weight:600;color:#fff;">Partners</span><button class="vw-btn" onclick="partnersClose()" title="Close"><img src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/close.png" alt="Close" onerror="this.style.display='none';this.parentNode.textContent='✕';this.parentNode.style.fontSize='18px';this.parentNode.style.color='#94a3b8';"></button></div><div style="flex:1;overflow-y:auto;"><div class="item-grid" id="partners-grid"></div></div></div>
+
+<script>
+(function () {
+
+  var PARTNERS_BASE = 'https://cdn.jsdelivr.net/gh/canvas-cdn-source/partners/';
+  var PARTNERS_URL  = PARTNERS_BASE + '/partners.json';
+  var loaded = false;
+
+  function resolve(u) {
+    if (/^https?:\/\//i.test(u)) return u;
+    if (/^\/\//.test(u)) return 'https:' + u;
+    return PARTNERS_BASE + '/' + String(u).replace(/^\/+/, '');
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function thumb(p) {
+    if (p.image) {
+      return '<img class="card-img" src="' + esc(resolve(p.image)) + '" alt="' + esc(p.title) + '" loading="lazy">';
+    }
+    var hash = 0;
+    for (var i = 0; i < p.title.length; i++) hash = ((hash << 5) - hash) + p.title.charCodeAt(i);
+    hash = Math.abs(hash);
+    var h1 = hash % 360, h2 = (h1 + 40) % 360;
+    var initials = p.title.replace(/[^A-Za-z0-9 ]/g, '').split(' ')
+      .filter(function (w) { return w.length > 0; }).slice(0, 2)
+      .map(function (w) { return w[0].toUpperCase(); }).join('') || p.title.slice(0, 2).toUpperCase();
+    return '<div class="card-img-placeholder" style="background:linear-gradient(135deg, hsl(' + h1 + ',55%,28%), hsl(' + h2 + ',60%,20%));">' + esc(initials) + '</div>';
+  }
+
+  function render(list) {
+    var grid = document.getElementById('partners-grid');
+    grid.innerHTML = '';
+    list.forEach(function (p) {
+      if (!p || !p.title || !p.url) return;
+      var a = document.createElement('a');
+      a.href = p.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'card';
+      a.innerHTML =
+        thumb(p) +
+        '<div class="card-title-bar item-label"><span class="card-title-text">' + esc(p.title) + '</span></div>';
+      grid.appendChild(a);
+    });
+  }
+
+  function load() {
+    if (loaded) return;
+    fetch(PARTNERS_URL, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (list) { loaded = true; render(Array.isArray(list) ? list : []); })
+      .catch(function (err) { console.warn('[partners] load failed:', err); });
+  }
+
+  window.partnersOpen = function () {
+    var panel = document.getElementById('partners-panel');
+    load();
+    panel.style.pointerEvents = 'all';
+    panel.style.transform = 'translateY(0)';
+    panel.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.partnersClose = function () {
+    var panel = document.getElementById('partners-panel');
+    panel.style.pointerEvents = 'none';
+    panel.style.transform = 'translateY(100%)';
+    panel.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.getElementById('partners-panel').getAttribute('aria-hidden') === 'false') {
+      partnersClose();
+    }
+  });
+})();
+</script>
+
+<script>
+(function () {
+  function withSkipParam(url) {
+    if (!url) return url;
+    try {
+      var u = new URL(url, window.location.href);
+      u.searchParams.set('skip_beeceptor_interstitial', 'true');
+      return u.href;
+    } catch (e) {
+      return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'skip_beeceptor_interstitial=true';
+    }
+  }
+
+  // Apply skip param to the hardcoded Bot/Chat fallbacks immediately
+  document.querySelectorAll('a.nav-icon-btn[title="Bot"], a.nav-icon-btn[title="Chat"]').forEach(function (a) {
+    if (a.href) a.href = withSkipParam(a.href);
+  });
+
+  var base = window.CONTENT_API || 'https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main';
+  var LINKS_URL = base + '/links.json';
+  fetch(LINKS_URL, {
+    cache: 'no-store',
+    headers: { 'skip_beeceptor_interstitial': 'true', 'Accept': '*/*' }
+  })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (data) {
+      if (!data || typeof data !== 'object') return;
+      if (data.ai) {
+        var aiLink = document.querySelector('a.nav-icon-btn[title="Bot"]');
+        if (aiLink) aiLink.href = withSkipParam(data.ai);
+      }
+      if (data.chat) {
+        var chatLink = document.querySelector('a.nav-icon-btn[title="Chat"]');
+        if (chatLink) chatLink.href = withSkipParam(data.chat);
+      }
+      if (data.cinema) {
+        var cinemaLink = document.querySelector('a.nav-icon-btn[title="Cinema"]');
+        if (cinemaLink) cinemaLink.href = data.cinema;
+      }
+      if (data.bot && !data.ai) {
+        var botLink = document.querySelector('a.nav-icon-btn[title="Bot"]');
+        if (botLink) botLink.href = withSkipParam(data.bot);
+      }
+    })
+    .catch(function (err) { console.warn('[nav-links] load failed:', err); });
+})();
+</script>
+
+<script>
+/* Play counts, kept in this browser only (the original wrote to the owner's Firebase). */
+(function () {
+  var KEY = 'local_play_counts', counts = {};
+  try { counts = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function setBadge(badge, n) {
+    badge.classList.remove('loading');
+    badge.textContent = n > 0 ? n.toLocaleString() + (n === 1 ? ' use' : ' uses') : 'no uses yet';
+    badge.classList.toggle('has-count', n > 0);
+  }
+  window.bulkFetchUseCounts = function (callback) {
+    if (window.setUseCountCache) Object.keys(counts).forEach(function (t) { window.setUseCountCache(t, counts[t]); });
+    window.useCountsFullyLoaded = true;
+    if (callback) callback();
+  };
+  window.loadUseCount = function (title, badge) {
+    if (badge && window.useCountingEnabled) setBadge(badge, counts[title] || 0);
+  };
+  window.trackUse = function (title) {
+    if (!window.useCountingEnabled) return;
+    counts[title] = (counts[title] || 0) + 1;
+    try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch (e) {}
+    if (window.setUseCountCache) window.setUseCountCache(title, counts[title]);
+    document.querySelectorAll('.card').forEach(function (card) {
+      var label = card.querySelector('.card-title-text'), badge = card.querySelector('.use-count-badge');
+      if (label && badge && label.textContent.trim() === title) setBadge(badge, counts[title]);
+    });
+    if (window.sortByUsesEnabled && window.vwResortGrid) window.vwResortGrid();
+  };
+  var online = document.getElementById('onlineCount');
+  if (online) online.style.display = 'none';
+})();
+</script>
+
+<script>
+(function () {
+  var FAVS_KEY = 'mt_favourites';
+  var memoryFavs = [];
+
+  function getFavs() {
+    try {
+      var stored = JSON.parse(window.localStorage.getItem(FAVS_KEY));
+      if (Array.isArray(stored)) memoryFavs = stored;
+    } catch (e) {}
+    return memoryFavs.slice();
+  }
+  function saveFavs(arr) {
+    memoryFavs = arr.slice();
+    try { window.localStorage.setItem(FAVS_KEY, JSON.stringify(memoryFavs)); }
+    catch (e) {}
+  }
+  function isFav(title) { return getFavs().includes(title); }
+  function addFav(title) { var favs = getFavs(); if (!favs.includes(title)) { favs.push(title); saveFavs(favs); } }
+  function removeFav(title) { saveFavs(getFavs().filter(function(f){ return f !== title; })); }
+
+  window.vwFavUtils = { isFav: isFav, getFavs: getFavs };
+
+  function updateFavBtn() {
+    var btn = document.getElementById('vw-fav-btn');
+    if (!btn) return;
+    var active = !!currentTitle && isFav(currentTitle);
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.title = active ? 'Remove favorite' : 'Add to favorites';
+  }
+
+  var loadingIssueTimer = null;
+
+  function startLoadingIssueTimer() {
+    clearTimeout(loadingIssueTimer);
+    loadingIssueTimer = setTimeout(function() {
+      var viewer = document.getElementById('vw-viewer');
+      var overlay = document.getElementById('vw-loading');
+      if (viewer.classList.contains('open') && overlay.style.display !== 'none') {
+        alert('report loading issues via the community link');
+      }
+    }, 60000);
+  }
+
+  var currentItemUrl = '';
+  var currentTitle   = '';
+
+  function consoleLine(message, type) {
+    var output = document.getElementById('vw-console-output');
+    if (!output) return;
+    var line = document.createElement('div');
+    line.className = 'vw-console-line' + (type ? ' ' + type : '');
+    line.textContent = '[' + new Date().toLocaleTimeString() + '] ' + message;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+  }
+
+  window.vwToggleConsole = function() {
+    var panel = document.getElementById('vw-console');
+    var isOpen = panel.classList.toggle('open');
+    panel.setAttribute('aria-hidden', String(!isOpen));
+    document.getElementById('vw-console-btn').classList.toggle('active', isOpen);
+    if (isOpen) consoleLine('console ready 2');
+  };
+
+
+  // Rewrite common GitHub/proxy URLs to jsDelivr (CORS-friendly from null origin)
+  function normalizeGameUrl(url) {
+    if (!url || typeof url !== 'string') return url;
+    try {
+      // ghproxy.mirror.skybyte.me/https://raw.githubusercontent.com/owner/repo/branch/path
+      var m = url.match(/^https?:\/\/ghproxy\.mirror\.skybyte\.me\/https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i);
+      if (m) {
+        return 'https://cdn.jsdelivr.net/gh/' + m[1] + '/' + m[2] + '@' + m[3] + '/' + m[4];
+      }
+      // raw.githubusercontent.com/owner/repo/branch/path
+      m = url.match(/^https?:\/\/raw\.githubusercontent\.com\/([^\/]+)\/([^\/]+)\/([^\/]+)\/(.+)$/i);
+      if (m) {
+        return 'https://cdn.jsdelivr.net/gh/' + m[1] + '/' + m[2] + '@' + m[3] + '/' + m[4];
+      }
+      // github.com/owner/repo/blob/branch/path → jsDelivr
+      m = url.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/([^\/]+)\/(.+)$/i);
+      if (m) {
+        return 'https://cdn.jsdelivr.net/gh/' + m[1] + '/' + m[2] + '@' + m[3] + '/' + m[4];
+      }
+      // Other ghproxy-style: ghproxy.../https://cdn.jsdelivr.net/...
+      m = url.match(/^https?:\/\/ghproxy\.mirror\.skybyte\.me\/(https?:\/\/.+)$/i);
+      if (m) {
+        return m[1];
+      }
+    } catch (e) {}
+    return url;
+  }
+
+  // ---- per-game mute ----
+  var mutedGames = {};
+  function isMuted(win) {
+    try { return !!mutedGames[win.frameElement.vwTitle]; } catch (e) { return false; }
+  }
+  // wraps a game window's audio so it can be silenced; nested frames follow their parent
+  window.vwAudioHook = function(win, root) {
+    root = root || win;
+    if (win.__vwAudio) return win.__vwAudio();
+    var media = new Set(), gains = [], muted = function() { return isMuted(root); };
+    function silence(el) {
+      if (muted()) { if (!el.muted) { el.muted = true; el.__vwMuted = true; } }
+      else if (el.__vwMuted) { el.muted = false; el.__vwMuted = false; }
+    }
+    var play = win.HTMLMediaElement.prototype.play;
+    win.HTMLMediaElement.prototype.play = function() { media.add(this); silence(this); return play.apply(this, arguments); };
+    if (win.AudioNode) {
+      var proto = win.AudioNode.prototype, connect = proto.connect, disconnect = proto.disconnect;
+      var isOutput = function(n) { return n instanceof win.AudioDestinationNode && !(win.OfflineAudioContext && n.context instanceof win.OfflineAudioContext); };
+      // everything headed for the speakers goes through one volume control first
+      var master = function(ctx) {
+        if (!ctx.__vwGain) {
+          ctx.__vwGain = ctx.createGain();
+          connect.call(ctx.__vwGain, ctx.destination);
+          gains.push(ctx.__vwGain);
+          ctx.__vwGain.gain.value = muted() ? 0 : 1;
+        }
+        return ctx.__vwGain;
+      };
+      proto.connect = function(target) {
+        var args = Array.prototype.slice.call(arguments);
+        if (!isOutput(target)) return connect.apply(this, args);
+        args[0] = master(target.context); connect.apply(this, args);
+        return target;
+      };
+      proto.disconnect = function(target) {
+        var args = Array.prototype.slice.call(arguments);
+        if (isOutput(target)) args[0] = master(target.context);
+        return disconnect.apply(this, args);
+      };
+    }
+    if (win.speechSynthesis) {
+      var speak = win.speechSynthesis.speak;
+      win.speechSynthesis.speak = function(u) { if (muted()) u.volume = 0; return speak.call(this, u); };
+    }
+    function hookChild(frame) { try { window.vwAudioHook(frame.contentWindow, root); } catch (e) {} }
+    win.document.addEventListener('load', function(e) { if (e.target.tagName === 'IFRAME') hookChild(e.target); }, true);
+    win.__vwAudio = function() {
+      try {
+        win.document.querySelectorAll('audio,video').forEach(function(el) { media.add(el); });
+        win.document.querySelectorAll('iframe').forEach(hookChild);
+      } catch (e) {}
+      media.forEach(silence);
+      gains.forEach(function(g) { g.gain.value = muted() ? 0 : 1; });
+    };
+    win.__vwAudio();
+  };
+  function hookFrame(frame) { try { window.vwAudioHook(frame.contentWindow); return true; } catch (e) { return false; } }
+  function updateMuteBtn() {
+    var btn = document.getElementById('vw-mute-btn'), on = !!mutedGames[currentTitle];
+    var label = on ? 'Unmute game' : 'Mute game';
+    btn.title = label; btn.setAttribute('aria-label', label); btn.setAttribute('aria-pressed', String(on));
+    btn.classList.toggle('active', on);
+  }
+  window.vwToggleMute = function() {
+    var frame = document.getElementById('vw-iframe');
+    if (!hookFrame(frame)) {
+      var btn = document.getElementById('vw-mute-btn');
+      btn.title = 'This game can\'t be muted from here';
+      consoleLine(btn.title);
+      return;
+    }
+    mutedGames[currentTitle] = !mutedGames[currentTitle];
+    frame.vwTitle = currentTitle;
+    hookFrame(frame);
+    updateMuteBtn();
+  };
+
+  function loadIntoIframe(url) {
+    var iframe = document.getElementById('vw-iframe');
+    iframe.vwTitle = currentTitle;
+    if (!iframe.vwAudioWatch) {
+      iframe.vwAudioWatch = true;
+      iframe.addEventListener('load', function() { hookFrame(iframe); });
+    }
+    // Game frames must not be sandboxed: pointer-lock breaks under about:blank
+    // cloaking even when allow-pointer-lock is present. Keep Permissions-Policy only.
+    iframe.removeAttribute('sandbox');
+    iframe.setAttribute('allow', 'pointer-lock *; fullscreen *; gamepad *; autoplay *; clipboard-read *; clipboard-write *');
+    iframe.setAttribute('allowfullscreen', '');
+
+    // Revoke any previous blob URL to avoid leaks
+    if (iframe._blobUrl) {
+      try { URL.revokeObjectURL(iframe._blobUrl); } catch (e) {}
+      iframe._blobUrl = null;
+    }
+
+    // about:blank or empty → just clear
+    if (!url || url === 'about:blank') {
+      iframe.removeAttribute('srcdoc');
+      iframe.src = 'about:blank';
+      return;
+    }
+
+    // Already a blob: URL — use directly
+    if (/^blob:/i.test(url)) {
+      iframe.removeAttribute('srcdoc');
+      iframe.src = url;
+      return;
+    }
+
+    // Prefer CORS-friendly CDNs (app runs in srcdoc → origin null)
+    var primary = normalizeGameUrl(url);
+    var servedFrom;
+    var candidates = [primary];
+    if (primary !== url) candidates.push(url); // original as last resort
+
+    function injectAndShow(html, resolvedUrl) {
+      // Resolve directory for <base> + polyfill
+      var dirUrl = '';
+      try {
+        dirUrl = new URL('.', resolvedUrl).href;
+      } catch (e) {
+        var idx = resolvedUrl.lastIndexOf('/');
+        dirUrl = idx >= 0 ? resolvedUrl.substring(0, idx + 1) : resolvedUrl;
+      }
+
+      // lets the mute button reach audio the game creates later
+      var injectHead = '<script>try{parent.vwAudioHook(window)}catch(e){}<\/script>';
+
+      // <base> so relative HTML/CSS assets resolve to the CDN directory
+      if (dirUrl && /^https?:\/\//i.test(dirUrl) && !/<base[\s>]/i.test(html)) {
+        injectHead += '<base href="' + dirUrl.replace(/"/g, '&quot;') + '">';
+      }
+
+      // Polyfill: fix new URL(relative) with no base (common in Unity/Construct/custom loaders)
+      // under blob: / about:srcdoc locations. Also stash original CDN base for fallbacks.
+      if (dirUrl && /^https?:\/\//i.test(dirUrl)) {
+        injectHead += '<script>(function(){try{window.__ORIGINAL_BASE="' + dirUrl.replace(/"/g, '\\\\"') + '";var N=window.URL;window.URL=function(u,b){if(b==null||b===""){b=document.baseURI||window.__ORIGINAL_BASE||location.href;}try{return new N(u,b);}catch(e){if(window.__ORIGINAL_BASE){try{return new N(u,window.__ORIGINAL_BASE);}catch(e2){}}throw e;}};window.URL.prototype=N.prototype;window.URL.createObjectURL=N.createObjectURL.bind(N);window.URL.revokeObjectURL=N.revokeObjectURL.bind(N);window.URL.canParse=N.canParse?N.canParse.bind(N):undefined;window.URL.parse=N.parse?N.parse.bind(N):undefined;}catch(e){}})();</scr'+'ipt>';
+      }
+
+      if (injectHead) {
+        // Only a <head> before the first script is real; a later one can be text inside a game's code.
+        var headAt = html.search(/<head[\s>]/i), scriptAt = html.search(/<script[\s>]/i);
+        if (headAt > -1 && (scriptAt < 0 || headAt < scriptAt)) {
+          html = html.replace(/<head[^>]*>/i, function (tag) { return tag + injectHead; });
+        } else if (/^\s*<!doctype[^>]*>/i.test(html)) {
+          // keep the doctype first, or the game falls into quirks mode
+          html = html.replace(/^\s*<!doctype[^>]*>/i, function (tag) { return tag + injectHead; });
+        } else {
+          html = injectHead + html;
+        }
+      }
+
+      // Use srcdoc (NOT blob:) so the game is same-origin with the parent.
+      // Blob URLs are opaque unique origins → localStorage / IndexedDB saves do not persist.
+      if (iframe._blobUrl) {
+        try { URL.revokeObjectURL(iframe._blobUrl); } catch (e) {}
+        iframe._blobUrl = null;
+      }
+      iframe.removeAttribute('src');
+      iframe.srcdoc = html;
+    }
+
+    function tryFetch(i) {
+      if (i >= candidates.length) {
+        // All fetches failed — last resort direct src (may be blocked by XFO)
+        iframe.removeAttribute('srcdoc');
+        iframe.src = primary;
+        return;
+      }
+      var tryUrl = candidates[i];
+      fetch(tryUrl, { headers: { 'skip_beeceptor_interstitial': 'true', 'Accept': '*/*' } })
+        .then(function(r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          servedFrom = r.url || tryUrl;
+          return r.text();
+        })
+        .then(function(html) { injectAndShow(window.ghRewrite(html), servedFrom); })
+        .catch(function() { tryFetch(i + 1); });
+    }
+
+    var isRemote = /^https?:\/\//i.test(url);
+    if (isRemote) {
+      tryFetch(0);
+    } else {
+      iframe.removeAttribute('srcdoc');
+      iframe.src = url;
+    }
+  }
+
+  window.vwOpen = function(itemUrl, title) {
+    currentItemUrl = itemUrl;
+    window.currentItemUrl = itemUrl;   // keep alias in sync for injected scripts
+    currentTitle   = title || 'item';
+
+    if (window.trackUse) window.trackUse(currentTitle);
+
+    consoleLine('Loading: ' + currentTitle);
+    document.getElementById('vw-title').textContent = currentTitle;
+    loadIntoIframe(itemUrl);
+    var loadingOverlay = document.getElementById('vw-loading');
+    loadingOverlay.classList.remove('fade-out');
+    loadingOverlay.style.display = 'flex';
+    var loadingVideo = document.getElementById('vw-loading-video');
+    startLoadingIssueTimer();
+    if (!loadingVideo.src) loadingVideo.src = loadingVideo.dataset.src;
+    loadingVideo.currentTime = 0;
+    loadingVideo.play().catch(function() {});
+    document.getElementById('vw-viewer').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    updateFavBtn(); updateMuteBtn();
+  };
+
+  window.vwClose = function() {
+    clearTimeout(loadingIssueTimer);
+    document.getElementById('vw-viewer').classList.remove('open');
+    document.getElementById('vw-loading-video').pause();
+    document.body.style.overflow = '';
+  };
+
+  window.vwSetCurrent = function(url, title) {
+    currentItemUrl = window.currentItemUrl = url;
+    currentTitle = title;
+    document.getElementById('vw-title').textContent = title;
+    updateFavBtn(); updateMuteBtn();
+  };
+
+  window.vwToggleFav = function() {
+    if (!currentTitle) return;
+    if (isFav(currentTitle)) removeFav(currentTitle);
+    else addFav(currentTitle);
+    updateFavBtn(); updateMuteBtn();
+    document.querySelectorAll('.card').forEach(function(card) {
+      var gt = card.querySelector('.card-title-text');
+      if (gt && gt.textContent.trim() === currentTitle) {
+        card.classList.toggle('fav-card', isFav(currentTitle));
+      }
+    });
+    if (window.vwResortGrid) window.vwResortGrid();
+  };
+
+  window.vwReload = function() {
+    consoleLine('Reloading: ' + currentTitle);
+    var loadingOverlay = document.getElementById('vw-loading');
+    loadingOverlay.classList.remove('fade-out');
+    loadingOverlay.style.display = 'flex';
+    var loadingVideo = document.getElementById('vw-loading-video');
+    startLoadingIssueTimer();
+    if (!loadingVideo.src) loadingVideo.src = loadingVideo.dataset.src;
+    loadingVideo.currentTime = 0;
+    loadingVideo.play().catch(function() {});
+    loadIntoIframe(currentItemUrl);
+  };
+
+  window.vwOpenTab = function() {
+    var iframe = document.getElementById('vw-iframe');
+    var srcdoc = iframe.srcdoc;
+    if (srcdoc) {
+      var w = window.open('about:blank', '_blank');
+      if (w) {
+        w.document.open();
+        w.document.write(srcdoc);
+        w.document.close();
+      }
+    } else if (currentItemUrl) {
+      window.open(currentItemUrl, '_blank');
+    }
+  };
+
+  window.vwDownload = function() {
+    var iframe = document.getElementById('vw-iframe');
+    var srcdoc = iframe.srcdoc;
+    var resolvedUrl = currentItemUrl || window.currentItemUrl || '';
+    var filename = (currentTitle || 'item').replace(/[^a-z0-9_\-]/gi, '_') + '.html';
+
+    function triggerBlob(content, mime) {
+      var blob = new Blob([content], { type: mime || 'text/html' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(a.href); }, 10000);
+    }
+
+    if (srcdoc) {
+      triggerBlob(srcdoc, 'text/html');
+    } else if (resolvedUrl) {
+      fetch(resolvedUrl, { headers: { 'skip_beeceptor_interstitial': 'true', 'Accept': '*/*' } })
+        .then(function(r) { return r.blob(); })
+        .then(function(blob) {
+          var mime = blob.type || 'text/html';
+          var ext  = mime === 'text/html' ? '.html'
+                   : mime === 'application/zip' ? '.zip'
+                   : '';
+          if (ext && !filename.endsWith(ext)) filename = filename.replace(/\.[^.]+$/, '') + ext;
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function() { URL.revokeObjectURL(a.href); }, 10000);
+        })
+        .catch(function() {
+          // fetch failed (e.g. CORS) — fall back to opening the URL directly
+          window.open(resolvedUrl, '_blank');
+        });
+    }
+  };
+
+  window.vwFullscreen = function() {
+    var area = document.getElementById('vw-view-area');
+    if (area.requestFullscreen) area.requestFullscreen();
+    else if (area.webkitRequestFullscreen) area.webkitRequestFullscreen();
+    else if (area.mozRequestFullScreen) area.mozRequestFullScreen();
+    else if (area.msRequestFullscreen) area.msRequestFullscreen();
+  };
+
+  document.getElementById('vw-iframe').addEventListener('load', function() {
+    consoleLine('Load event fired.');
+    var loadingOverlay = document.getElementById('vw-loading');
+    var loadingVideo = document.getElementById('vw-loading-video');
+    clearTimeout(loadingIssueTimer);
+    if (!document.getElementById('vw-viewer').classList.contains('open')) return;
+    loadingOverlay.style.display = 'none';
+    loadingOverlay.classList.remove('fade-out');
+    loadingVideo.pause();
+  });
+
+  document.addEventListener('keydown', function(e) {
+    // Escape intentionally does not close the item viewer
+  });
+
+  document.addEventListener('click', function(e) {
+    var link = e.target.closest('a[href]');
+    if (!link) return;
+    var href = link.getAttribute('href');
+    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    if (link.getAttribute('target') === '_blank') return;
+    if (link.classList.contains('nav-icon-btn')) {
+      e.preventDefault();
+      var navTitle = link.getAttribute('title') || 'Menu';
+      if (navTitle === 'Bot') { window.botOpen(href); return; }
+      if (navTitle === 'Chat') { window.chatOpen(href); return; }
+      if (navTitle === 'Cinema') { window.cinemaOpen(href); return; }
+      if (/ngrok/i.test(href) || /beeceptor\.com/i.test(href)) {
+        fetch(href, { headers: { 'skip_beeceptor_interstitial': 'true', 'Accept': '*/*' } })
+          .then(function(r) { return r.text(); })
+          .then(function(html) {
+            var base = '<base href="' + href + '">';
+            html = /<head[\s>]/i.test(html)
+              ? html.replace(/(<head[^>]*>)/i, '$1' + base)
+              : base + html;
+            var blob = new Blob([html], { type: 'text/html' });
+            vwOpen(URL.createObjectURL(blob), navTitle);
+          })
+          .catch(function() { vwOpen(href, navTitle); });
+      } else {
+        vwOpen(href, navTitle);
+      }
+      return;
+    }
+    if (href.startsWith('http')) {
+      e.preventDefault();
+      var title = 'Item';
+      var card = link.closest('.card');
+      if (card) { var gt = card.querySelector('.card-title-text'); if (gt) title = gt.textContent.trim(); }
+      vwOpen(href, title);
+      return;
+    }
+    if (href.startsWith('/items/')) {
+      e.preventDefault();
+      var title = 'Item';
+      var card = link.closest('.card');
+      if (card) { var gt = card.querySelector('.card-title-text'); if (gt) title = gt.textContent.trim(); }
+      vwOpen(href, title);
+      return;
+    }
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var SETTINGS_KEY = 'mt_settings';
+
+  function loadSettings() {
+    try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; }
+    catch(e) { return {}; }
+  }
+  function saveSettings(obj) {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj)); } catch(e) {}
+  }
+
+  function applyHue(hue) {
+    document.documentElement.style.setProperty('--theme-hue', hue);
+    var swatch = document.getElementById('theme-hue-swatch');
+    if (swatch) swatch.style.background = 'hsl(' + hue + ',60%,40%)';
+  }
+
+  var slider = document.getElementById('theme-hue-slider');
+  slider.addEventListener('input', function() {
+    var hue = parseInt(this.value, 10);
+    applyHue(hue);
+    var s = loadSettings(); s.themeHue = hue; saveSettings(s);
+    if (window.vantaUpdateColors) window.vantaUpdateColors();
+  });
+
+  var panicKey = null;
+  var panicDestination = 'https://www.google.com';
+  var destinationInput = document.getElementById('panic-key-destination');
+  function savePanicDestination(finalize) {
+    if (!destinationInput) return;
+    var value = destinationInput.value.trim();
+    if (!value) {
+      if (finalize) {
+        value = 'https://www.google.com';
+        destinationInput.value = value;
+      } else { return; }
+    }
+    try {
+      var parsed = new URL(value);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('Invalid protocol');
+      panicDestination = parsed.href;
+      var settings = loadSettings();
+      settings.panicDestination = panicDestination;
+      saveSettings(settings);
+      if (finalize) destinationInput.value = panicDestination;
+    } catch (e) {
+      if (finalize) {
+        destinationInput.value = panicDestination || 'https://www.google.com';
+      }
+    }
+  }
+  if (destinationInput) {
+    destinationInput.addEventListener('input', function() { savePanicDestination(false); });
+    destinationInput.addEventListener('change', function() { savePanicDestination(true); });
+    destinationInput.addEventListener('blur', function() { savePanicDestination(true); });
+  }
+  var listenMode = false;
+
+  function updatePanicBadge() {
+    var badge = document.getElementById('panic-key-badge');
+    var btn   = document.getElementById('panic-key-btn');
+    if (!badge || !btn) return;
+    badge.textContent = panicKey || '\u2014';
+    btn.textContent   = listenMode ? 'Press any key...' : 'Set Key';
+    btn.classList.toggle('listening', listenMode);
+  }
+
+  window.panicKeyListen = function() {
+    listenMode = true;
+    updatePanicBadge();
+  };
+
+  window.panicKeyClear = function() {
+    panicKey  = null;
+    listenMode = false;
+    updatePanicBadge();
+    var s = loadSettings(); delete s.panicKey; saveSettings(s);
+  };
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && document.getElementById('settings-panel').classList.contains('open')) {
+      settingsClose();
+      return;
+    }
+    if (e.key === 'Escape' && document.getElementById('bot-panel').getAttribute('aria-hidden') === 'false') {
+      botClose();
+      return;
+    }
+    if (e.key === 'Escape' && document.getElementById('chat-panel').getAttribute('aria-hidden') === 'false') {
+      chatClose();
+      return;
+    }
+    if (e.key === 'Escape' && document.getElementById('cinema-panel').getAttribute('aria-hidden') === 'false') {
+      cinemaClose();
+      if (document.documentElement.classList.contains('no-tabs')) cinemaUnload();
+      return;
+    }
+    if (listenMode) {
+      e.preventDefault();
+      panicKey   = e.key;
+      listenMode = false;
+      updatePanicBadge();
+      var s = loadSettings(); s.panicKey = panicKey; saveSettings(s);
+      return;
+    }
+    var target = e.target;
+    var tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) return;
+    if (panicKey && e.key === panicKey) {
+      window.location.href = panicDestination || 'https://www.google.com';
+    }
+  });
+
+  window.pageTitleSave = function() {
+    var val = document.getElementById('page-title-input').value.trim();
+    document.title = val || '4 Math Tutoring';
+    var s = loadSettings(); s.pageTitle = val; saveSettings(s);
+    var fb = document.getElementById('page-title-feedback');
+    fb.textContent = val ? 'Title set to "' + val + '"' : 'Title reset to default.';
+    setTimeout(function() { fb.textContent = ''; }, 3000);
+  };
+
+  window.openCurrentPageInBlank = function() {
+    var blankWindow = window.open('about:blank', '_blank');
+    if (!blankWindow) { alert('Pop-up blocked. Allow pop-ups for this site and try again.'); return; }
+    try {
+      // Remove sandbox attrs so pointer-lock works after about:blank cloaking.
+      var html = document.documentElement.outerHTML.replace(
+        /\s+sandbox\s*=\s*('[^']*'|"[^"]*")/gi,
+        ''
+      );
+      blankWindow.document.open();
+      blankWindow.document.write('<!doctype html>' + html);
+      blankWindow.document.close();
+    } catch (e) {
+      blankWindow.location.href = 'about:blank';
+      alert('The browser prevented copying this page into about:blank.');
+    }
+  };
+
+  window.settingsOpen = function() {
+    document.getElementById('settings-panel').classList.add('open');
+    document.getElementById('settings-panel').setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+  window.settingsClose = function() {
+    document.getElementById('settings-panel').classList.remove('open');
+    document.getElementById('settings-panel').setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  function panelOpen(panelId, iframeId, url) {
+    var panel = document.getElementById(panelId);
+    var iframe = document.getElementById(iframeId);
+    var target = url || 'about:blank';
+
+    function showPanel() {
+      panel.style.pointerEvents = 'all';
+      panel.style.transform = 'translateY(0)';
+      panel.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Already loaded: just show it, so the session is never reset
+    if (iframe.dataset.url === target) { showPanel(); return; }
+    iframe.dataset.url = target;
+    showPanel();
+
+    // Fetch remote URLs and load via Blob so different CDNs / hosts work
+    // (and beeceptor/ngrok interstitials are skipped).
+    if (/^https?:\/\//i.test(target) && target !== 'about:blank') {
+      var servedFrom;
+      fetch(target, {
+        cache: 'no-store',
+        headers: {
+          'skip_beeceptor_interstitial': 'true',
+          'Accept': '*/*'
+        }
+      })
+        .then(function (r) { servedFrom = r.url || target; return r.text(); })
+        .then(function (html) {
+          html = window.ghRewrite(html);
+          if (!/<base[\s>]/i.test(html)) {
+            var base = '<base href="' + servedFrom.replace(/["<>]/g, '') + '">';
+            html = /<head[\s>]/i.test(html)
+              ? html.replace(/(<head[^>]*>)/i, '$1' + base)
+              : base + html;
+          }
+          // Use Blob URL instead of srcdoc for stability
+          if (iframe._blobUrl) {
+            try { URL.revokeObjectURL(iframe._blobUrl); } catch (e) {}
+            iframe._blobUrl = null;
+          }
+          var blob = new Blob([html], { type: 'text/html' });
+          var blobUrl = URL.createObjectURL(blob);
+          iframe._blobUrl = blobUrl;
+          iframe.removeAttribute('srcdoc');
+          iframe.src = blobUrl;
+        })
+        .catch(function () {
+          if (iframe._blobUrl) {
+            try { URL.revokeObjectURL(iframe._blobUrl); } catch (e) {}
+            iframe._blobUrl = null;
+          }
+          iframe.removeAttribute('srcdoc');
+          iframe.src = target;
+          delete iframe.dataset.url; // failed: retry on next open
+        });
+      return;
+    }
+
+    if (iframe.src === 'about:blank' || !iframe.src || iframe.srcdoc) {
+      iframe.removeAttribute('srcdoc');
+      iframe.src = target;
+    }
+  }
+  function panelClose(panelId) {
+    var panel = document.getElementById(panelId);
+    panel.style.pointerEvents = 'none';
+    panel.style.transform = 'translateY(100%)';
+    panel.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  window.panelReload = function(name) {
+    var iframe = document.getElementById(name + '-iframe'), url = iframe.dataset.url;
+    if (!url) { var a = document.querySelector('a.nav-icon-btn[title="' + { bot: 'Bot', chat: 'Chat', cinema: 'Cinema' }[name] + '"]'); url = a && a.href; }
+    delete iframe.dataset.url;
+    iframe.src = 'about:blank';
+    window[name + 'Open'](url);
+  };
+  window.botOpen  = function(url) { panelOpen('bot-panel',   'bot-iframe',   url || 'about:blank'); };
+  window.botClose = function()    { panelClose('bot-panel'); };
+  window.chatOpen  = function(url) { panelOpen('chat-panel', 'chat-iframe', url || 'about:blank'); };
+  window.chatClose = function()    { panelClose('chat-panel'); };
+  window.cinemaOpen = function(url) {
+    // always prefer the current links.json address over one saved with an old tab
+    var link = document.querySelector('a.nav-icon-btn[title="Cinema"]');
+    if (link && link.getAttribute('href') !== 'about:blank') url = link.href;
+    // files on jsDelivr need the same loader as Bot/Chat; other sites are framed
+    // directly so they keep their own origin and cannot read this page's data
+    if (/jsdelivr\.net\/gh\//i.test(url || '')) { panelOpen('cinema-panel', 'cinema-iframe', url); return; }
+    panelOpen('cinema-panel', 'cinema-iframe', 'about:blank');
+    var frame = document.getElementById('cinema-iframe');
+    if (!url || url === 'about:blank') {
+      frame.srcdoc = '<body style="color:#94a3b8;font:18px sans-serif;text-align:center;padding-top:40px">No cinema site has been set yet.</body>';
+      delete frame.dataset.url;
+    } else if (frame.dataset.url !== url) {
+      frame.dataset.url = url;
+      frame.removeAttribute('srcdoc');
+      frame.src = url;
+    }
+  };
+  window.cinemaClose = function() { panelClose('cinema-panel'); };
+  window.cinemaUnload = function() {
+    var frame = document.getElementById('cinema-iframe');
+    delete frame.dataset.url;
+    frame.removeAttribute('srcdoc');
+    frame.src = 'about:blank';
+  };
+
+  var saved = loadSettings();
+
+  if (saved.themeHue !== undefined) {
+    slider.value = saved.themeHue;
+    applyHue(saved.themeHue);
+  } else {
+    applyHue(186);
+  }
+
+  if (saved.panicKey) {
+    panicKey = saved.panicKey;
+    updatePanicBadge();
+  }
+
+  if (saved.panicDestination) {
+    try {
+      var parsedDestination = new URL(saved.panicDestination, window.location.href);
+      if (parsedDestination.protocol === 'http:' || parsedDestination.protocol === 'https:') {
+        panicDestination = parsedDestination.href;
+      }
+    } catch (e) {}
+  }
+  if (destinationInput) destinationInput.value = panicDestination;
+
+  if (saved.pageTitle) {
+    document.title = saved.pageTitle;
+    document.getElementById('page-title-input').value = saved.pageTitle;
+  }
+
+})();
+</script>
+
+<style>
+#css-fog {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  display: none;
+  will-change: transform;
+}
+#css-fog.active { display: block; }
+
+.fog-blob {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.7;
+  will-change: transform;
+}
+
+@keyframes fog-drift-a {
+  0%   { transform: translate(0%,   0%)   scale(1);    }
+  33%  { transform: translate(12%,  8%)   scale(1.08); }
+  66%  { transform: translate(-8%,  14%)  scale(0.95); }
+  100% { transform: translate(0%,   0%)   scale(1);    }
+}
+@keyframes fog-drift-b {
+  0%   { transform: translate(0%,   0%)   scale(1);    }
+  33%  { transform: translate(-14%, -6%)  scale(1.1);  }
+  66%  { transform: translate(6%,  -12%)  scale(0.92); }
+  100% { transform: translate(0%,   0%)   scale(1);    }
+}
+@keyframes fog-drift-c {
+  0%   { transform: translate(0%,   0%)   scale(1);    }
+  40%  { transform: translate(10%, -10%)  scale(1.05); }
+  70%  { transform: translate(-6%,  6%)   scale(1.12); }
+  100% { transform: translate(0%,   0%)   scale(1);    }
+}
+@keyframes fog-drift-d {
+  0%   { transform: translate(0%,   0%)   scale(1);    }
+  50%  { transform: translate(-10%, 10%)  scale(0.9);  }
+  100% { transform: translate(0%,   0%)   scale(1);    }
+}
+@keyframes fog-drift-e {
+  0%   { transform: translate(0%,   0%)   scale(1);    }
+  30%  { transform: translate(8%,   12%)  scale(1.06); }
+  65%  { transform: translate(-12%, 4%)   scale(0.96); }
+  100% { transform: translate(0%,   0%)   scale(1);    }
+}
+</style>
+
+<script>
+(function () {
+  var SETTINGS_KEY = 'mt_settings';
+  var fogEnabled  = false;
+  var christmasEnabled = false;
+  var snowCanvas = null;
+  var snowFrame = 0;
+  var snowCtx = null;
+  var snowflakes = [];
+  var storedBlur  = 2;
+  var storedSpeed = 12;
+  var storedZoom  = 9;
+
+  var fogEl = null;
+
+  var BLOBS = [
+    ['-10%', '-15%', 90, 80,  'fog-drift-a', 0   ],
+    [ '50%', '-10%', 80, 75,  'fog-drift-b', 1.7 ],
+    [ '-5%',  '50%', 75, 85,  'fog-drift-c', 3.1 ],
+    [ '55%',  '55%', 85, 70,  'fog-drift-d', 0.8 ],
+    [ '20%',  '15%', 70, 90,  'fog-drift-e', 2.4 ],
+  ];
+
+  function ensureFogEl() {
+    if (fogEl) return fogEl;
+    fogEl = document.createElement('div');
+    fogEl.id = 'css-fog';
+    BLOBS.forEach(function(b) {
+      var d = document.createElement('div');
+      d.className = 'fog-blob';
+      d.style.left   = b[0];
+      d.style.top    = b[1];
+      d.style.width  = b[2] + 'vw';
+      d.style.height = b[3] + 'vh';
+      d.style.animationName           = b[4];
+      d.style.animationTimingFunction = 'ease-in-out';
+      d.style.animationIterationCount = 'infinite';
+      d.style.animationDelay          = b[5] + 's';
+      fogEl.appendChild(d);
+    });
+    document.body.prepend(fogEl);
+    return fogEl;
+  }
+
+  function getHue() {
+    return parseInt(document.documentElement.style.getPropertyValue('--theme-hue') || '186', 10);
+  }
+
+  function applyColors() {
+    if (!fogEl) return;
+    var hue = getHue();
+    var cols = christmasEnabled ? [
+      'rgba(190,24,45,0.58)',
+      'rgba(18,112,58,0.52)',
+      'rgba(145,18,38,0.48)',
+      'rgba(12,82,46,0.50)',
+      'rgba(220,42,54,0.42)'
+    ] : [
+      'hsl(' + hue              + ',60%,28%)',
+      'hsl(' + (hue + 20) % 360 + ',45%,18%)',
+      'hsl(' + hue              + ',55%,22%)',
+      'hsl(' + (hue - 15 + 360) % 360 + ',40%,15%)',
+      'hsl(' + (hue + 10) % 360 + ',50%,24%)',
+    ];
+    fogEl.querySelectorAll('.fog-blob').forEach(function(b, i) {
+      var c = cols[i % cols.length];
+      b.style.background = 'radial-gradient(ellipse at center, ' + c + ' 0%, transparent 70%)';
+    });
+  }
+
+  function applyBlur() {
+    if (!fogEl) return;
+    var px = 20 + storedBlur * 10;
+    fogEl.style.filter = 'blur(' + px + 'px)';
+  }
+
+  function applySpeed() {
+    if (!fogEl) return;
+    var dur = (64 - storedSpeed * 3).toFixed(1) + 's';
+    fogEl.querySelectorAll('.fog-blob').forEach(function(b) {
+      b.style.animationDuration = dur;
+    });
+  }
+
+  function applyZoom() {
+    if (!fogEl) return;
+    var sc = (0.7 + storedZoom * 0.043).toFixed(3);
+    fogEl.style.transform = 'scale(' + sc + ')';
+    fogEl.style.transformOrigin = '50% 50%';
+  }
+
+  function stopSnow() {
+    if (snowFrame) cancelAnimationFrame(snowFrame);
+    snowFrame = 0;
+    if (snowCanvas) {
+      if (snowCanvas._resizeHandler) window.removeEventListener('resize', snowCanvas._resizeHandler);
+      snowCanvas.remove();
+      snowCanvas = null;
+      snowCtx = null;
+      snowflakes = [];
+    }
+  }
+
+  function startSnow() {
+    if (snowCanvas) return;
+    snowCanvas = document.createElement('canvas');
+    snowCanvas.id = 'christmas-snow';
+    snowCanvas.setAttribute('aria-hidden', 'true');
+    snowCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;';
+    document.body.appendChild(snowCanvas);
+    snowCtx = snowCanvas.getContext('2d');
+    var width = 0, height = 0;
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      snowCanvas.width = Math.round(width * dpr);
+      snowCanvas.height = Math.round(height * dpr);
+      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.min(150, Math.max(65, Math.round(width / 9)));
+      snowflakes = [];
+      for (var i = 0; i < count; i++) snowflakes.push(makeFlake(true));
+    }
+    function makeFlake(randomY) {
+      return {
+        // Distribute flakes across the entire width, not just the right edge.
+        x: Math.random() * width,
+        y: randomY ? Math.random() * height : -8 - Math.random() * 24,
+        r: 1 + Math.random() * 2.5,
+        vy: (2.0 + Math.random() * 2.8) * 0.5,
+        // Each flake gets its own diagonal direction and drifting sway.
+        vx: (-1.9 + Math.random() * 3.8) * 0.5,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: (0.012 + Math.random() * 0.025) * 0.5,
+        swayAmount: 0.25 + Math.random() * 0.7,
+        alpha: 0.38 + Math.random() * 0.55
+      };
+    }
+    function draw() {
+      if (!snowCanvas || !snowCtx) return;
+      if (document.documentElement.classList.contains('bg-covered')) { snowFrame = 0; return; }
+      snowCtx.clearRect(0, 0, width, height);
+      snowflakes.forEach(function(f) {
+        f.sway += f.swaySpeed;
+        f.x += f.vx + Math.sin(f.sway) * f.swayAmount;
+        f.y += f.vy;
+      
+        if (f.x < -12) f.x = width + 12;
+        else if (f.x > width + 12) f.x = -12;
+        if (f.y > height + 8) {
+          var next = makeFlake(false);
+          f.x = Math.random() * width;
+          f.y = next.y; f.r = next.r; f.vy = next.vy;
+          f.vx = next.vx; f.sway = next.sway;
+          f.swaySpeed = next.swaySpeed; f.swayAmount = next.swayAmount;
+          f.alpha = next.alpha;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+        snowCtx.fill();
+      });
+      snowFrame = requestAnimationFrame(draw);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    snowCanvas._resizeHandler = resize;
+    snowCanvas._resume = function () { if (!snowFrame) draw(); };
+    draw();
+  }
+
+  function fogStart() {
+    var el = ensureFogEl();
+    applyColors();
+    applyBlur();
+    applySpeed();
+    applyZoom();
+    el.classList.add('active');
+  }
+
+  function fogStop() {
+    if (fogEl) fogEl.classList.remove('active');
+  }
+
+  function setUI(on) {
+    var toggle  = document.getElementById('vanta-toggle');
+    var label   = document.getElementById('vanta-toggle-label');
+    var sliders = document.getElementById('vanta-sliders');
+    if (!toggle) return;
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.classList.toggle('on', on);
+    label.textContent = on ? 'on' : 'off';
+    label.style.color = on
+      ? 'hsl(' + (document.documentElement.style.getPropertyValue('--theme-hue') || '186') + ',70%,65%)'
+      : '';
+    sliders.style.display = on ? 'flex' : 'none';
+  }
+
+  window.vantaToggle = function () {
+    fogEnabled = !fogEnabled;
+    if (fogEnabled || christmasEnabled) fogStart(); else fogStop();
+    setUI(fogEnabled);
+    persist();
+    var t = document.getElementById('vanta-toggle');
+    if (t) {
+      t.classList.remove('ping');
+      void t.offsetWidth;
+      t.classList.add('ping');
+      setTimeout(function() { t.classList.remove('ping'); }, 500);
+    }
+  };
+
+  window.vantaUpdateColors = function () { applyColors(); };
+
+  function setChristmasUI(on) {
+    var toggle = document.getElementById('christmas-toggle');
+    var thumb = document.getElementById('christmas-thumb');
+    var label = document.getElementById('christmas-toggle-label');
+    if (!toggle || !thumb || !label) return;
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.style.background = on ? 'hsl(' + getHue() + ',65%,32%)' : '';
+    toggle.style.borderColor = on ? 'hsl(' + getHue() + ',65%,52%)' : '';
+    toggle.style.boxShadow = on ? '0 0 14px hsl(' + getHue() + ',80%,45%,0.45)' : '';
+    thumb.style.transform = on ? 'translateY(-50%) translateX(28px)' : 'translateY(-50%)';
+    thumb.style.background = on ? '#fff' : '#64748b';
+    label.textContent = on ? 'on' : 'off';
+    label.style.color = on ? 'hsl(' + getHue() + ',75%,65%)' : '';
+  }
+
+  window.christmasToggle = function() {
+    christmasEnabled = !christmasEnabled;
+    if (christmasEnabled) {
+      fogStart();
+      startSnow();
+    } else {
+      stopSnow();
+      if (fogEnabled) {
+        fogStart();
+      } else {
+        fogStop();
+      }
+    }
+    applyColors();
+    setChristmasUI(christmasEnabled);
+    persist();
+  };
+
+  function persist() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      s.vantaFog   = fogEnabled;
+      s.christmasTheme = christmasEnabled;
+      s.vantaBlur  = storedBlur;
+      s.vantaSpeed = storedSpeed;
+      s.vantaZoom  = storedZoom;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+
+  function wireSlider(id, valId, getStored, setStored, divisor, applyFn) {
+    var el  = document.getElementById(id);
+    var val = document.getElementById(valId);
+    if (!el || !val) return;
+    el.value = getStored();
+    val.textContent = (getStored() / divisor).toFixed(1);
+    el.addEventListener('input', function () {
+      var raw = parseInt(this.value, 10);
+      val.textContent = (raw / divisor).toFixed(1);
+      setStored(raw);
+      applyFn();
+      persist();
+    });
+  }
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    if (saved.vantaBlur  !== undefined) storedBlur  = saved.vantaBlur;
+    if (saved.vantaSpeed !== undefined) storedSpeed = saved.vantaSpeed;
+    if (saved.vantaZoom  !== undefined) storedZoom  = saved.vantaZoom;
+    if (saved.christmasTheme) christmasEnabled = true;
+    if (saved.vantaFog) {
+      fogEnabled = true;
+      window.addEventListener('load', function () { fogStart(); setUI(true); });
+    }
+  } catch (e) {}
+
+  document.addEventListener('DOMContentLoaded', function () {
+    wireSlider('vanta-blur',  'vanta-blur-val',
+      function(){ return storedBlur; },  function(v){ storedBlur  = v; }, 10, applyBlur);
+    wireSlider('vanta-speed', 'vanta-speed-val',
+      function(){ return storedSpeed; }, function(v){ storedSpeed = v; }, 10, applySpeed);
+    wireSlider('vanta-zoom',  'vanta-zoom-val',
+      function(){ return storedZoom; },  function(v){ storedZoom  = v; }, 10, applyZoom);
+
+    setUI(fogEnabled);
+    setChristmasUI(christmasEnabled);
+    if (christmasEnabled) {
+      fogStart();
+      startSnow();
+    }
+  });
+
+})();
+</script>
+
+<script>
+(function () {
+  var SETTINGS_KEY = 'mt_settings';
+  var lgEnabled = false;
+
+  function getHue() {
+    return document.documentElement.style.getPropertyValue('--theme-hue') || '186';
+  }
+
+  function setLGUI(on) {
+    var toggle = document.getElementById('lg-toggle');
+    var thumb  = document.getElementById('lg-thumb');
+    var label  = document.getElementById('lg-toggle-label');
+    if (!toggle) return;
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.style.background    = on ? 'hsl(' + getHue() + ',65%,32%)' : '';
+    toggle.style.borderColor   = on ? 'hsl(' + getHue() + ',65%,52%)' : '';
+    toggle.style.boxShadow     = on ? '0 0 14px hsl(' + getHue() + ',80%,45%,0.45)' : '';
+    thumb.style.transform      = on ? 'translateY(-50%) translateX(28px)' : 'translateY(-50%)';
+    thumb.style.background     = on ? '#fff' : '#64748b';
+    thumb.style.boxShadow      = on ? '0 0 8px hsl(' + getHue() + ',90%,70%,0.7),0 1px 4px rgba(0,0,0,0.3)' : '0 1px 4px rgba(0,0,0,0.5)';
+    label.textContent          = on ? 'on' : 'off';
+    label.style.color          = on ? 'hsl(' + getHue() + ',70%,65%)' : '';
+  }
+
+  function applyLG(on) {
+    document.body.classList.toggle('liquid-glass', on);
+  }
+
+  function persist() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      s.liquidGlass = lgEnabled;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    } catch(e) {}
+  }
+
+  window.liquidGlassToggle = function () {
+    lgEnabled = !lgEnabled;
+    applyLG(lgEnabled);
+    setLGUI(lgEnabled);
+    persist();
+    var t = document.getElementById('lg-toggle');
+    if (t) {
+      t.style.outline = '2px solid hsl(' + getHue() + ',70%,55%)';
+      t.style.outlineOffset = '3px';
+      setTimeout(function() { t.style.outline = ''; t.style.outlineOffset = ''; }, 400);
+    }
+  };
+
+  try {
+    var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    if (saved.liquidGlass) {
+      lgEnabled = true;
+      applyLG(true);
+      document.addEventListener('DOMContentLoaded', function () { setLGUI(true); });
+    }
+  } catch(e) {}
+})();
+</script>
+
+<script>
+(function() {
+  var container = document.querySelector('.item-grid');
+  var shownEl   = document.getElementById('shownCount');
+  var totalEl   = document.getElementById('totalCount');
+  var input     = document.getElementById('searchInput');
+  var allCards  = [];
+  var currentShown = 0;
+
+  function animate(el, from, to, duration) {
+    duration = duration || 300;
+    var start = performance.now();
+    function update(now) {
+      var progress = Math.min((now - start) / duration, 1);
+      el.textContent = Math.floor(from + (to - from) * progress);
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+
+  var useCountCache = {};
+  window.useCountCache = useCountCache;
+  window.setUseCountCache = function(title, count) {
+    useCountCache[title] = count;
+  };
+
+  function sortCards() {
+    var favs    = window.vwFavUtils ? window.vwFavUtils.getFavs() : [];
+    var byUses = window.sortByUsesEnabled || false;
+    allCards.sort(function(a, b) {
+      var aTitle = a.querySelector('.card-title-text').textContent.trim();
+      var bTitle = b.querySelector('.card-title-text').textContent.trim();
+      var aFav = favs.includes(aTitle) ? 0 : 1;
+      var bFav = favs.includes(bTitle) ? 0 : 1;
+     
+      if (aFav !== bFav) return aFav - bFav;
+      if (byUses) {
+  
+        var aC = useCountCache[aTitle] || 0;
+        var bC = useCountCache[bTitle] || 0;
+        if (bC !== aC) return bC - aC;
+      }
+      return aTitle.localeCompare(bTitle);
+    });
+    allCards.forEach(function(card) { container.appendChild(card); });
+  }
+
+  window.vwResortGrid = sortCards;
+
+ 
+  window.sortByUsesEnabled = true;
+
+  window.sortUsesToggle = function() {
+    var SETTINGS_KEY = 'mt_settings';
+    window.sortByUsesEnabled = !window.sortByUsesEnabled;
+    var toggle = document.getElementById('sort-uses-toggle');
+    var thumb  = document.getElementById('sort-uses-thumb');
+    var label  = document.getElementById('sort-uses-label');
+    var hue    = document.documentElement.style.getPropertyValue('--theme-hue') || '186';
+    var on     = window.sortByUsesEnabled;
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.style.background  = on ? 'hsl(' + hue + ',65%,32%)' : '';
+    toggle.style.borderColor = on ? 'hsl(' + hue + ',65%,52%)' : '';
+    toggle.style.boxShadow   = on ? '0 0 14px hsl(' + hue + ',80%,45%,0.45)' : '';
+    thumb.style.transform    = on ? 'translateY(-50%) translateX(28px)' : 'translateY(-50%)';
+    thumb.style.background   = on ? '#fff' : '#64748b';
+    thumb.style.boxShadow    = on
+      ? '0 0 8px hsl(' + hue + ',90%,70%,0.7),0 1px 4px rgba(0,0,0,0.3)'
+      : '0 1px 4px rgba(0,0,0,0.5)';
+    label.textContent = on ? 'on' : 'off';
+    label.style.color = on ? 'hsl(' + hue + ',70%,65%)' : '';
+
+    if (on) {
+      if (window.useCountsFullyLoaded) {
+        sortCards();
+      } else if (window.bulkFetchUseCounts) {
+        window.bulkFetchUseCounts(sortCards);
+      } else {
+        sortCards();
+      }
+    } else {
+      sortCards();
+    }
+
+    try {
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      s.sortByUses = on;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    } catch(e) {}
+  };
+
+  // Restore saved preference.  Default is ON; only opt-out if explicitly saved false.
+  (function() {
+    try {
+      var s = JSON.parse(localStorage.getItem('mt_settings') || '{}');
+      if (s.sortByUses === false) {
+        // User explicitly turned it off — honour that
+        window.sortByUsesEnabled = false;
+      } else {
+        // Default ON (includes first visit where s.sortByUses is undefined)
+        window.sortByUsesEnabled = true;
+        document.addEventListener('DOMContentLoaded', function() {
+          var toggle = document.getElementById('sort-uses-toggle');
+          var thumb  = document.getElementById('sort-uses-thumb');
+          var label  = document.getElementById('sort-uses-label');
+          var hue    = document.documentElement.style.getPropertyValue('--theme-hue') || '186';
+          if (!toggle) return;
+          toggle.setAttribute('aria-checked', 'true');
+          toggle.style.background  = 'hsl(' + hue + ',65%,32%)';
+          toggle.style.borderColor = 'hsl(' + hue + ',65%,52%)';
+          toggle.style.boxShadow   = '0 0 14px hsl(' + hue + ',80%,45%,0.45)';
+          thumb.style.transform    = 'translateY(-50%) translateX(28px)';
+          thumb.style.background   = '#fff';
+          label.textContent        = 'on';
+          label.style.color        = 'hsl(' + hue + ',70%,65%)';
+        });
+        window._pendingSortByUsesRestore = true;
+      }
+    } catch(e) {
+      // Parse error — default to on
+      window.sortByUsesEnabled = true;
+      window._pendingSortByUsesRestore = true;
+    }
+  })();
+
+  // ── JSON CDN base URL (exposed globally for loadIntoIframe) ──────────────
+  var BASE_URL = window.BASE_URL = 'https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main';
+
+  fetchItems()
+    .then(function(items) {
+      container.innerHTML = '';
+      allCards = [];
+      var favs = window.vwFavUtils ? window.vwFavUtils.getFavs() : [];
+
+      items.forEach(function(item) {
+        // Resolve item URL: absolute → use as-is; protocol-relative → add https:;
+        // leading slash or bare relative path → prepend BASE_URL.
+        // This keeps external item URLs untouched so loadIntoIframe won't
+        // inject a base tag that could break their assets.
+        var url;
+        if (/^https?:\/\//i.test(item.url)) {
+          url = item.url;
+        } else if (/^\/\//i.test(item.url)) {
+          url = 'https:' + item.url;
+        } else {
+          // Strip any accidental leading slashes before joining
+          url = BASE_URL + '/' + item.url.replace(/^\/+/, '');
+        }
+
+        var a = document.createElement('a');
+        a.href = url;
+        a.className = 'card';
+        if (favs.includes(item.title)) a.classList.add('fav-card');
+
+ 
+        function cardThumb(item) {
+          if (item.image) {
+            var imgUrl;
+            if (/^https?:\/\//i.test(item.image)) {
+              imgUrl = item.image;
+            } else if (/^\/\//i.test(item.image)) {
+              imgUrl = 'https:' + item.image;
+            } else {
+              imgUrl = BASE_URL + '/' + item.image.replace(/^\/+/, '');
+            }
+            return '<img class="card-img" src="' + imgUrl + '" alt="' + item.title + '" loading="lazy">';
+          }
+        
+          var hash = 0;
+          for (var ci = 0; ci < item.title.length; ci++) hash = ((hash << 5) - hash) + item.title.charCodeAt(ci);
+          hash = Math.abs(hash);
+          var hue1 = hash % 360;
+          var hue2 = (hue1 + 40) % 360;
+          var initials = item.title.replace(/[^A-Za-z0-9 ]/g, '').split(' ')
+            .filter(function(w){ return w.length > 0; }).slice(0, 2)
+            .map(function(w){ return w[0].toUpperCase(); }).join('');
+          if (!initials) initials = item.title.slice(0, 2).toUpperCase();
+          var grad = 'linear-gradient(135deg, hsl(' + hue1 + ',55%,28%), hsl(' + hue2 + ',60%,20%))';
+          return '<div class="card-img-placeholder" style="background:' + grad + ';">' + initials + '</div>';
+        }
+
+        a.innerHTML =
+          cardThumb(item) +
+          '<img class="card-fav-indicator" src="https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/favorite.png" alt="Favorited">' +
+          '<div class="card-title-bar item-label">' +
+            '<span class="card-title-text">' + item.title + '</span>' +
+            '<div class="use-count-badge"></div>' +
+          '</div>';
+
+        // "added": "YYYY-MM-DD" in math.json shows the badge for 14 days
+        var age = Date.now() - Date.parse(item.added);
+        if (age > -86400000 && age < 14 * 86400000) {
+          var fresh = document.createElement('img');
+          fresh.className = 'card-new-indicator';
+          fresh.src = 'https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/recentlyadded.png';
+          fresh.alt = 'Recently added';
+          a.appendChild(fresh);
+        }
+
+        var badge = a.querySelector('.use-count-badge');
+        var countLoaded = false;
+        a.addEventListener('mouseenter', function () {
+          if (!countLoaded) {
+            countLoaded = true;
+            if (window.loadUseCount) window.loadUseCount(item.title, badge);
+          }
+        });
+
+        container.appendChild(a);
+        allCards.push(a);
+      });
+
+      if (window._pendingSortByUsesRestore && window.bulkFetchUseCounts) {
+        window._pendingSortByUsesRestore = false;
+        window.bulkFetchUseCounts(sortCards);
+      } else {
+        sortCards();
+      }
+
+      var total = allCards.length;
+      totalEl.textContent = total;
+      animate(shownEl, 0, total);
+      currentShown = total;
+
+      input.addEventListener('input', function() {
+        var filter = input.value.toLowerCase();
+        var visible = 0;
+        allCards.forEach(function(card) {
+          var name = card.querySelector('.card-title-text').textContent.toLowerCase();
+          if (name.includes(filter)) { card.style.display = ''; visible++; }
+          else { card.style.display = 'none'; }
+        });
+        animate(shownEl, currentShown, visible);
+        currentShown = visible;
+      });
+    })
+    .catch(function(err) {
+      console.error('Failed to load:', err);
+      container.innerHTML = '<p style="color:#ff416c;text-align:center;grid-column:1/-1;">error failed to fetch make bug report in discord</p>';
+    });
+})();
+</script>
+
+<script>
+(function () {
+  var SETTINGS_KEY = 'mt_settings';
+  var textLogo = false;
+
+  function applyLogo(text) {
+    var logoImg = document.getElementById('logo-img'); if (logoImg) logoImg.classList.toggle('logo-hidden', text);
+    document.getElementById('logo-text').classList.toggle('logo-hidden', !text);
+  }
+
+  function setUI(text) {
+    var toggle = document.getElementById('logo-toggle');
+    var label  = document.getElementById('logo-toggle-label');
+    if (!toggle) return;
+    toggle.setAttribute('aria-checked', String(text));
+    toggle.classList.toggle('on', text);
+    label.textContent = text ? 'text' : 'image';
+    label.style.color = text
+      ? 'hsl(' + (document.documentElement.style.getPropertyValue('--theme-hue') || '186') + ',70%,65%)'
+      : '';
+  }
+
+  window.logoToggle = function () {
+    textLogo = !textLogo;
+    applyLogo(textLogo);
+    setUI(textLogo);
+    var t = document.getElementById('logo-toggle');
+    if (t) { t.classList.remove('ping'); void t.offsetWidth; t.classList.add('ping'); setTimeout(function(){ t.classList.remove('ping'); }, 500); }
+    try {
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      s.textLogo = textLogo;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    } catch(e) {}
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      if (saved.textLogo) { textLogo = true; applyLogo(true); }
+    } catch(e) {}
+    setUI(textLogo);
+  });
+})();
+</script>
+
+<script>
+(function () {
+  var SETTINGS_KEY = 'mt_settings';
+
+  function getHue() {
+    return document.documentElement.style.getPropertyValue('--theme-hue') || '186';
+  }
+
+  function setUseCountUI(on) {
+    var toggle = document.getElementById('use-count-toggle');
+    var thumb  = document.getElementById('use-count-thumb');
+    var label  = document.getElementById('use-count-label');
+    if (!toggle) return;
+    var hue = getHue();
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.style.background  = on ? 'hsl(' + hue + ',65%,32%)' : '';
+    toggle.style.borderColor = on ? 'hsl(' + hue + ',65%,52%)' : '';
+    toggle.style.boxShadow   = on ? '0 0 14px hsl(' + hue + ',80%,45%,0.45)' : '';
+    thumb.style.transform    = on ? 'translateY(-50%) translateX(28px)' : 'translateY(-50%)';
+    thumb.style.background   = on ? '#fff' : '#64748b';
+    thumb.style.boxShadow    = on
+      ? '0 0 8px hsl(' + hue + ',90%,70%,0.7),0 1px 4px rgba(0,0,0,0.3)'
+      : '0 1px 4px rgba(0,0,0,0.5)';
+    label.textContent = on ? 'on' : 'off';
+    label.style.color = on ? 'hsl(' + hue + ',70%,65%)' : '';
+  }
+
+  function applyUseCounting(on) {
+    window.useCountingEnabled = on;
+    document.body.classList.toggle('no-use-counts', !on);
+    if (!on && window.sortByUsesEnabled) {
+      window.sortByUsesEnabled = false;
+      var sToggle = document.getElementById('sort-uses-toggle');
+      var sThumb  = document.getElementById('sort-uses-thumb');
+      var sLabel  = document.getElementById('sort-uses-label');
+      if (sToggle) {
+        sToggle.setAttribute('aria-checked', 'false');
+        sToggle.style.background  = '';
+        sToggle.style.borderColor = '';
+        sToggle.style.boxShadow   = '';
+      }
+      if (sThumb) {
+        sThumb.style.transform  = 'translateY(-50%)';
+        sThumb.style.background = '#64748b';
+        sThumb.style.boxShadow  = '0 1px 4px rgba(0,0,0,0.5)';
+      }
+      if (sLabel) { sLabel.textContent = 'off'; sLabel.style.color = ''; }
+      try {
+        var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+        s.sortByUses = false;
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+      } catch(e) {}
+      if (window.vwResortGrid) window.vwResortGrid();
+    }
+  }
+
+  window.useCountingToggle = function () {
+    var next = !window.useCountingEnabled;
+    applyUseCounting(next);
+    setUseCountUI(next);
+    try {
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      s.useCountingDisabled = !next;
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    } catch(e) {}
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      if (saved.useCountingDisabled) {
+        applyUseCounting(false);
+        setUseCountUI(false);
+      } else {
+        setUseCountUI(true);
+      }
+    } catch(e) {
+      setUseCountUI(true);
+    }
+  });
+})();
+</script>
+
+
+<style>
+#knowledge-check-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+#knowledge-check-overlay.mc-active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+#knowledge-check-box {
+  background: #000;
+  border: 1px solid var(--border-dim);
+  border-radius: 18px;
+  padding: 36px 28px 28px;
+  max-width: 400px;
+  width: calc(100% - 48px);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 20px 60px rgba(0,0,0,0.8);
+  text-align: center;
+  font-family: 'Fredoka', sans-serif;
+  position: relative;
+}
+#knowledge-check-overlay.mc-active #knowledge-check-box {
+  animation: mc-slide-in 0.26s cubic-bezier(0.32,0.72,0,1) forwards;
+}
+@keyframes mc-slide-in {
+  from { transform: translateY(18px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* SVG question — no selectable text */
+#mc-question-svg {
+  display: block;
+  margin: 0 auto 6px;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;  /* can't right-click the SVG itself */
+}
+#mc-hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin: 0 0 20px;
+  min-height: 16px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#mc-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-bottom: 10px;
+}
+#mc-answer {
+  flex: 1;
+  min-width: 0;
+  background: #000;
+  border: 2px solid var(--border-dim);
+  border-radius: 10px;
+  color: var(--text-main);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.25rem;
+  padding: 9px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  text-align: center;
+}
+#mc-answer::placeholder { color: var(--text-dim); }
+#mc-answer:focus { border-color: var(--border-hover); }
+#mc-answer.mc-shake {
+  animation: mc-shake 0.32s ease;
+  border-color: rgba(251,113,133,0.6) !important;
+}
+@keyframes mc-shake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-7px); }
+  50%      { transform: translateX(7px); }
+  75%      { transform: translateX(-4px); }
+}
+#mc-answer.mc-ok { border-color: rgba(74,222,128,0.6) !important; }
+
+#mc-submit {
+  padding: 0 20px;
+  border-radius: 10px;
+  background: #000;
+  border: 2px solid var(--border-dim);
+  color: var(--text-main);
+  font-family: 'Fredoka', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#mc-submit:hover  { border-color: var(--border-hover); transform: translateY(-2px); }
+#mc-submit:active { transform: translateY(0); }
+#mc-submit:focus, #mc-submit:focus-visible { outline: none; box-shadow: none; }
+
+#mc-feedback {
+  font-size: 13px;
+  min-height: 18px;
+  color: #fb7185;
+  font-weight: 600;
+  margin-bottom: 0;
+}
+#mc-feedback.mc-correct { color: #4ade80; }
+</style>
+
+
+<script>
+(function () {
+  'use strict';
+
+  var KC_ENABLED = false;
+  var ALT_CITIES_MC = ['Pearland|TX', 'Houston|TX'];
+
+  function geoCheck() {
+    if (window.GEO_INFO) {
+      var STATE_ABBR2 = {
+        'Alabama':'AL','Alaska':'AK','Arizona':'AZ','Arkansas':'AR','California':'CA',
+        'Colorado':'CO','Connecticut':'CT','Delaware':'DE','Florida':'FL','Georgia':'GA',
+        'Hawaii':'HI','Idaho':'ID','Illinois':'IL','Indiana':'IN','Iowa':'IA','Kansas':'KS',
+        'Kentucky':'KY','Louisiana':'LA','Maine':'ME','Maryland':'MD','Massachusetts':'MA',
+        'Michigan':'MI','Minnesota':'MN','Mississippi':'MS','Missouri':'MO','Montana':'MT',
+        'Nebraska':'NE','Nevada':'NV','New Hampshire':'NH','New Jersey':'NJ','New Mexico':'NM',
+        'New York':'NY','North Carolina':'NC','North Dakota':'ND','Ohio':'OH','Oklahoma':'OK',
+        'Oregon':'OR','Pennsylvania':'PA','Rhode Island':'RI','South Carolina':'SC',
+        'South Dakota':'SD','Tennessee':'TN','Texas':'TX','Utah':'UT','Vermont':'VT',
+        'Virginia':'VA','Washington':'WA','West Virginia':'WV','Wisconsin':'WI','Wyoming':'WY'
+      };
+      var geo    = window.GEO_INFO;
+      var city   = (geo.city   || '').trim();
+      var region = STATE_ABBR2[geo.region] || (geo.region || '').trim();
+      var key    = city + '|' + region;
+      if (ALT_CITIES_MC.indexOf(key) !== -1) {
+        KC_ENABLED = true;
+        installHook();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function waitForGeo(tries) {
+    if (geoCheck()) return;
+    if (tries > 0) setTimeout(function() { waitForGeo(tries - 1); }, 200);
+  }
+  waitForGeo(25);
+
+  var KC_KEY   = 'kc_session_id';
+  var KC_CTR   = 'kc_session_count';
+  var INTERVAL = 5;
+
+  var sessionId = Date.now().toString(36);
+  try {
+    if (sessionStorage.getItem(KC_KEY) !== sessionId) {
+      sessionStorage.setItem(KC_KEY, sessionId);
+      sessionStorage.setItem(KC_CTR, '0');
+    }
+  } catch(e) {}
+
+  function getCount() { try { return parseInt(sessionStorage.getItem(KC_CTR), 10) || 0; } catch(e) { return 0; } }
+  function bumpCount() { var n = getCount() + 1; try { sessionStorage.setItem(KC_CTR, String(n)); } catch(e) {} return n; }
+
+
+  var KC_PENDING = 'kc_pending';
+  var _pendingMem = false; // fallback if sessionStorage is unavailable
+  function isPending() {
+    try { return sessionStorage.getItem(KC_PENDING) === '1'; } catch(e) { return _pendingMem; }
+  }
+  function setPending(on) {
+    _pendingMem = on;
+    try { if (on) sessionStorage.setItem(KC_PENDING, '1'); else sessionStorage.removeItem(KC_PENDING); } catch(e) {}
+  }
+
+  function rand(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+  function pick(arr)  { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  function generateProblem() {
+    var tier = rand(1, 3); // 3 tiers: medium, hard, expert
+
+    if (tier === 1) {
+      // MEDIUM-HARD: two-step, algebra intro, squares
+      var types = [
+        function() { var a=rand(8,20),b=rand(4,12),c=rand(3,9); return { q:'('+a+' + '+b+') × '+c+' = ?', ans:(a+b)*c, hint:'Add first, then multiply.' }; },
+        function() { var x=rand(3,18),b=rand(5,25); return { q:'x + '+b+' = '+(x+b)+'\nx = ?', ans:x, hint:'Subtract '+b+' from both sides.' }; },
+        function() { var x=rand(3,14),m=rand(4,11); return { q:m+'x = '+(m*x)+'\nx = ?', ans:x, hint:'Divide both sides by '+m+'.' }; },
+        function() { var n=rand(5,16); return { q:n+'² = ?', ans:n*n, hint:n+' × '+n }; },
+        function() { var a=rand(15,35),b=rand(12,30); return { q:a+' × '+b+' = ?', ans:a*b, hint:'Partial products.' }; }
+      ];
+      var r = pick(types)();
+      return { question: r.q, answer: r.ans, hint: r.hint };
+    }
+
+    if (tier === 2) {
+
+      var types = [
+        function() { var a=rand(3,10),b=rand(2,9),c=rand(3,8),d=rand(2,7); return { q:a+'² − '+b+' × '+c+' + '+d+' = ?', ans:a*a-b*c+d, hint:'PEMDAS: exponent, multiply, then add/subtract.' }; },
+        function() { var pcts=[15,20,25,30,40]; var p=pick(pcts); var base=rand(4,20)*10; return { q:p+'% of '+base+' = ?', ans:p*base/100, hint:'Multiply by '+p+' then divide by 100.' }; },
+        function() { var x=rand(2,12),m=rand(3,8),b=rand(2,15); return { q:m+'x + '+b+' = '+(m*x+b)+'\nx = ?', ans:x, hint:'Subtract '+b+', then divide by '+m+'.' }; },
+        function() { var n=rand(3,10); return { q:n+'³ = ?', ans:n*n*n, hint:n+' × '+n+' × '+n }; },
+        function() { var bb=pick([6,7,8,9,11,12]); var aa=bb*rand(8,15); return { q:aa+' ÷ '+bb+' = ?', ans:aa/bb, hint:'What × '+bb+' = '+aa+'?' }; }
+      ];
+      var r = pick(types)();
+      return { question: r.q, answer: r.ans, hint: r.hint };
+    }
+
+
+    var types = [
+      function() {
+        var r1=rand(2,10), r2=rand(2,10);
+        var coeff=r1+r2, prod=r1*r2, larger=Math.max(r1,r2);
+        return { q:'x² − '+coeff+'x + '+prod+' = 0\nlarger root = ?', ans:larger, hint:'Two numbers that × to '+prod+' and + to '+coeff+'.' };
+      },
+      function() {
+        var a=rand(3,9),b=rand(2,8),c=rand(3,7),d=rand(2,6);
+        return { q:'('+a+' + '+b+')² − '+c+' × '+d+' = ?', ans:(a+b)*(a+b)-c*d, hint:'Square the sum first, then subtract.' };
+      },
+      function() {
+        var a=rand(20,99),b=rand(20,60);
+        return { q:a+' × '+b+' = ?', ans:a*b, hint:'Break into tens and ones.' };
+      },
+      function() {
+        var x=rand(2,9),a=rand(2,6),b=rand(1,8),c=rand(5,20);
+        return { q:a+'x² + '+b+' = '+(a*x*x+b)+'\nx = ?', ans:x, hint:'Subtract '+b+', divide by '+a+', take the square root.' };
+      }
+    ];
+    var r = pick(types)();
+    return { question: r.q, answer: r.ans, hint: r.hint };
+  }
+
+
+  function renderQuestionSVG(text) {
+    var W = 320, lineH = 52, pad = 20;
+    var lines = text.split('\n');
+    var H = lines.length * lineH + pad * 2;
+
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('id', 'mc-question-svg');
+    svg.setAttribute('width',  String(W));
+    svg.setAttribute('height', String(H));
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('aria-hidden', 'true'); // screen readers skip it too
+
+    lines.forEach(function(line, i) {
+      var t = document.createElementNS(svgNS, 'text');
+      t.setAttribute('x', String(W / 2));
+      t.setAttribute('y', String(pad + lineH * i + lineH * 0.72));
+      t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-family', 'Fredoka, sans-serif');
+      t.setAttribute('font-size',   lines.length > 1 ? '28' : '36');
+      t.setAttribute('font-weight', '700');
+      t.setAttribute('fill', '#ffffff');
+   
+      for (var ci = 0; ci < line.length; ci++) {
+        var ts = document.createElementNS(svgNS, 'tspan');
+        ts.textContent = line[ci];
+        t.appendChild(ts);
+      }
+      svg.appendChild(t);
+    });
+
+    return svg;
+  }
+
+  function buildModal() {
+    var area = document.getElementById('vw-view-area');
+    if (!area || document.getElementById('knowledge-check-overlay')) return;
+
+    var overlay = document.createElement('div');
+    overlay.id = 'knowledge-check-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Knowledge Check');
+    overlay.innerHTML =
+      '<div id="knowledge-check-box">' +
+        '<div id="mc-question-wrap"></div>' +
+        '<div id="mc-hint"></div>' +
+        '<div id="mc-input-row">' +
+          '<input id="mc-answer" type="text" inputmode="decimal" placeholder="Answer…"' +
+            ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"' +
+            ' onpaste="return false" oncopy="return false" oncut="return false">' +
+          '<button id="mc-submit">Check →</button>' +
+        '</div>' +
+        '<div id="mc-feedback"></div>' +
+      '</div>';
+
+    area.appendChild(overlay);
+
+ 
+    overlay.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+
+    overlay.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && /^[caxf]$/i.test(e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+
+    overlay.querySelector('#mc-submit').addEventListener('click', checkAnswer);
+    overlay.querySelector('#mc-answer').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); checkAnswer(); }
+    });
+  }
+
+  var pendingUrl    = null;
+  var pendingTitle  = null;
+  var currentAnswer = null;
+  var currentHint   = '';
+  var wrongCount    = 0;
+
+  var _origVwOpen;
+
+  function showChallenge(url, title) {
+    buildModal();
+
+    var problem = generateProblem();
+    currentAnswer = problem.answer;
+    currentHint   = problem.hint;
+    pendingUrl    = url;
+    pendingTitle  = title;
+    wrongCount    = 0;
+
+    /* Swap in fresh SVG */
+    var wrap = document.getElementById('mc-question-wrap');
+    wrap.innerHTML = '';
+    wrap.appendChild(renderQuestionSVG(problem.question));
+
+    document.getElementById('mc-hint').textContent     = '';
+    document.getElementById('mc-feedback').textContent = '';
+    document.getElementById('mc-feedback').className   = '';
+    document.getElementById('mc-answer').value         = '';
+    document.getElementById('mc-answer').className     = '';
+
+    var box = document.getElementById('knowledge-check-box');
+    box.style.animation = 'none';
+    void box.offsetWidth;
+    box.style.animation = '';
+
+    setHeaderLock(true);
+    document.getElementById('knowledge-check-overlay').classList.add('mc-active');
+    setTimeout(function() { document.getElementById('mc-answer').focus(); }, 80);
+  }
+
+
+  function setHeaderLock(locked) {
+    window.mcLocked = locked;
+    document.querySelectorAll('#vw-header-btns .vw-btn[onclick^="vwOpenTab"], #vw-header-btns .vw-btn[onclick^="vwDownload"]').forEach(function(btn) {
+      btn.disabled = locked;
+      btn.style.opacity = locked ? '0.35' : '';
+      btn.style.pointerEvents = locked ? 'none' : '';
+      btn.style.cursor = locked ? 'not-allowed' : '';
+      btn.title = locked ? 'Solve the math problem to unlock' : (btn.getAttribute('onclick').indexOf('vwOpenTab') === 0 ? 'Open in New Tab' : 'Download');
+    });
+  }
+
+  function hideChallenge() {
+    setHeaderLock(false);
+    var overlay = document.getElementById('knowledge-check-overlay');
+    if (overlay) overlay.classList.remove('mc-active');
+    pendingUrl    = null;
+    pendingTitle  = null;
+    currentAnswer = null;
+  }
+
+  function proceedToItem() {
+    var url   = pendingUrl;
+    var title = pendingTitle;
+    hideChallenge();
+    if (!url) return; 
+    _origVwOpen(url, title);
+  }
+
+ 
+  function checkAnswer() {
+    var input    = document.getElementById('mc-answer');
+    var feedback = document.getElementById('mc-feedback');
+    var raw      = input.value.trim();
+    if (!raw) return;
+
+    var num     = parseFloat(raw);
+    var correct = !isNaN(num) && Math.abs(num - currentAnswer) < 0.001;
+
+    if (correct) {
+      input.classList.remove('mc-shake');
+      input.classList.add('mc-ok');
+      feedback.textContent = '✓ Correct!';
+      feedback.className   = 'mc-correct';
+      setPending(false); // solved: only now is the gate cleared
+      setTimeout(proceedToItem, 550);
+    } else {
+      wrongCount++;
+      input.classList.remove('mc-shake', 'mc-ok');
+      void input.offsetWidth;
+      input.classList.add('mc-shake');
+      setTimeout(function() { input.classList.remove('mc-shake'); }, 350);
+
+      var msgs = ['Not quite — try again.', 'Check your work.', 'Almost! One more shot.', 'You can do it!'];
+      feedback.textContent = msgs[Math.min(wrongCount - 1, msgs.length - 1)];
+      feedback.className   = '';
+
+      if (wrongCount >= 3) {
+        document.getElementById('mc-hint').textContent = 'Hint: ' + currentHint;
+      }
+      input.value = '';
+      setTimeout(function() { input.focus(); }, 40);
+    }
+  }
+
+
+  function installHook() {
+    if (typeof window.vwOpen !== 'function') {
+      setTimeout(installHook, 60);
+      return;
+    }
+    if (window.vwOpen.__mcWrapped) return; // never wrap twice
+    _origVwOpen = window.vwOpen;
+    window.vwReopen = _origVwOpen; // used to wake sleeping tabs
+
+  
+    var _origOpenTab  = window.vwOpenTab;
+    var _origDownload = window.vwDownload;
+    window.vwOpenTab = function() {
+      if (window.mcLocked) return;
+      return _origOpenTab.apply(this, arguments);
+    };
+    window.vwDownload = function() {
+      if (window.mcLocked) return;
+      return _origDownload.apply(this, arguments);
+    };
+
+
+    var _origReload = window.vwReload;
+    window.vwReload = function() {
+      if (window.mcLocked) return;
+      return _origReload.apply(this, arguments);
+    };
+
+
+    var _origClose = window.vwClose;
+    window.vwClose = function() {
+      hideChallenge();
+      return _origClose.apply(this, arguments);
+    };
+
+    function openGated(url, title) {
+      var realTrack = window.trackUse;
+      window.trackUse = function() {};
+      try { _origVwOpen('about:blank', title); }
+      finally { window.trackUse = realTrack; }
+
+      var lo = document.getElementById('vw-loading');
+      var lv = document.getElementById('vw-loading-video');
+      if (lo) lo.style.display = 'none';
+      if (lv) lv.pause();
+
+      showChallenge(url, title);
+    }
+
+    window.vwOpen = function(url, title) {
+      if (!KC_ENABLED) { _origVwOpen(url, title); return; }
+
+   
+      var needs = isPending();
+      if (!needs) {
+        var count = bumpCount(); 
+        needs = (count === 1 || count % INTERVAL === 0);
+      }
+
+      if (needs) {
+        openGated(url, title);
+        setPending(true); 
+      } else {
+        _origVwOpen(url, title);
+      }
+    };
+    window.vwOpen.__mcWrapped = true;
+
+   
+    document.addEventListener('keydown', function(e) {
+      if (e.altKey && (e.key === 'k' || e.key === 'K')) {
+        KC_ENABLED = false;
+        hideChallenge();
+      
+      }
+    }, true); 
+  }
+
+})();
+</script>
+
+
+
+<script>
+(function(){
+  function settings(){ try { return JSON.parse(localStorage.getItem('mt_settings')) || {}; } catch(e) { return {}; } }
+  var off = !!settings().disableAds;
+  var toggle = document.getElementById('ads-toggle');
+  toggle.setAttribute('aria-checked', String(off));
+  document.getElementById('ads-toggle-label').textContent = off ? 'on' : 'off';
+  window.adsToggle = function(){
+    var s = settings(); s.disableAds = !off;
+    try { localStorage.setItem('mt_settings', JSON.stringify(s)); } catch(e) { return; }
+    location.reload();
+  };
+  toggle.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.adsToggle(); } };
+  if (off) return;
+})();
+</script>
+
+<style>
+:is(#tabs-toggle,#sleep-toggle,#ads-toggle,#random-toggle,#new-toggle){width:60px;height:32px;box-sizing:border-box;border-radius:99px;background:var(--card-bg);border:2px solid var(--border-dim);position:relative;cursor:pointer;flex-shrink:0;transition:background .35s,border-color .35s}
+:is(#tabs-toggle,#sleep-toggle,#ads-toggle,#random-toggle,#new-toggle)>div{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#64748b;transition:transform .35s,background .35s}
+:is(#tabs-toggle,#sleep-toggle,#ads-toggle,#random-toggle,#new-toggle)[aria-checked="true"]{background:hsl(var(--theme-hue,186),65%,32%);border-color:hsl(var(--theme-hue,186),65%,52%)}
+:is(#tabs-toggle,#sleep-toggle,#ads-toggle,#random-toggle,#new-toggle)[aria-checked="true"]>div{transform:translateX(28px);background:#fff}
+:is(#tabs-toggle-label,#sleep-toggle-label,#ads-toggle-label,#random-toggle-label,#new-toggle-label){font-size:14px;font-weight:600;color:var(--text-dim);min-width:24px}
+html.no-tabs body{padding-left:0!important}
+html.no-tabs #tabs-side{display:none}
+html.no-tabs #vw-viewer,html.no-tabs #bot-panel,html.no-tabs #chat-panel,html.no-tabs #partners-panel,html.no-tabs #cinema-panel,html.no-tabs #settings-panel{left:0!important}
+#tabs-side{position:fixed;top:0;bottom:0;left:0;width:var(--tabs-w);z-index:10000;display:flex;flex-direction:column;gap:10px;padding:12px;box-sizing:border-box;background:#000;border-right:1px solid var(--border-dim);font-family:'Fredoka',sans-serif;color:#fff}
+:root{--tabs-w:240px}
+@media(max-width:699px){:root{--tabs-w:140px}}
+html body{padding-left:var(--tabs-w)!important;box-sizing:border-box}
+#vw-viewer,#bot-panel,#chat-panel,#cinema-panel,#partners-panel,#settings-panel{left:var(--tabs-w)!important}
+#tabs-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.tab-row{display:flex;flex-shrink:0;border:2px solid var(--border-dim);border-radius:10px;background:var(--card-bg)}
+.tab-row.current{background:#3a3f45}
+#vw-view-area,#vw-view-area>iframe,#vw-view-area>iframe:focus{outline:none;box-shadow:none}
+.tab-row.new{animation:row-in .35s ease-out}
+@keyframes row-in{from{opacity:0;transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.tab-row.new{animation:none}}
+#tabs-side .tab-row{position:relative;overflow:hidden;cursor:grab}
+.tab-bg{position:absolute;inset:-10px;background-size:cover;background-position:center;filter:blur(5px) brightness(.55);pointer-events:none}
+.tab-row>button,.tab-spin{position:relative;text-shadow:0 1px 3px #000}
+.tab-row.current .tab-bg{filter:blur(4px) brightness(.8)}
+.tab-row.asleep .tab-bg{filter:blur(5px) brightness(.35) grayscale(.8)}
+#tabs-list{position:relative;margin:-6px;padding:6px;overflow-x:hidden}
+html.tabs-mini #tabs-list{scrollbar-width:none}
+#tabs-side .tab-row{transition:transform .18s ease}
+@media(hover:hover){
+#tabs-list:not(.sorting) .tab-row:hover{transform:scale(1.03)}
+html.tabs-mini #tabs-list:not(.sorting) .tab-row:hover{transform:scale(1.08)}
+}
+#tabs-side .tab-row.dragging{transform:scale(.95) rotate(-2deg);border-color:#fff;box-shadow:0 0 0 2px hsl(var(--theme-hue,186),65%,55%),inset 0 0 18px hsl(var(--theme-hue,186),65%,45%,.7)}
+@media(prefers-reduced-motion:reduce){#tabs-side .tab-row{transition:none}}
+.tab-spin{align-self:center;flex-shrink:0;width:12px;height:12px;margin-left:8px;border:2px solid #fff5;border-top-color:#fff;border-radius:50%;animation:tab-spin .7s linear infinite}
+@keyframes tab-spin{to{transform:rotate(360deg)}}
+#tabs-side #tabs-clear{border:2px solid var(--border-dim);border-radius:10px}
+#tabs-side button{font:inherit;color:#fff;cursor:pointer}
+#tabs-side button{background:none;border:0;padding:10px}
+.tab-name{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tabs-side button:disabled{opacity:.4;cursor:not-allowed}
+#tabs-side button.tab-close{width:34px;height:34px;padding:0;margin:3px;background:var(--card-bg);border:2px solid var(--border-dim)}
+#tabs-side button.tab-close:hover{border-color:var(--border-hover)}
+#tabs-side button.tab-close img{width:18px;height:18px;margin:auto}
+#vw-view-area>iframe#vw-iframe{animation:tab-in .3s ease-out}
+@keyframes tab-in{from{opacity:0;transform:translateX(40px) scale(.98)}}
+html.tabs-mini{--tabs-w:68px}
+#tabs-side #tabs-mini{position:absolute;left:100%;top:42%;transform:translateY(-50%);width:24px;height:150px;padding:0;background:#000;border:1px solid var(--border-dim);border-left:0;border-radius:0 16px 16px 0;font-size:18px}
+#tabs-side #tabs-mini:hover{background:#1b1f23}
+html.tabs-switching #tabs-side{transition:width .3s ease,padding .3s ease}
+html.tabs-switching body{transition:padding-left .3s ease}
+html.tabs-switching :is(#vw-viewer,#bot-panel,#chat-panel,#cinema-panel,#partners-panel,#settings-panel){transition:left .3s ease!important}
+html.tabs-switching :is(.tab-name,.tab-close,#tabs-clear){animation:tabs-fade .3s ease}
+@keyframes tabs-fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){html.tabs-switching *{transition:none!important;animation:none!important}}
+html.tabs-mini #tabs-side{padding:12px 8px}
+html.tabs-mini #tabs-side .tab-row{height:48px}
+html.tabs-mini #tabs-side .tab-name{font-size:0;padding:0;text-align:center}
+html.tabs-mini .tab-name::after{content:attr(data-initial);font-size:18px}
+html.tabs-mini .tab-name.has-icon::after{content:"";display:block;width:26px;height:26px;margin:auto;background:var(--icon) center/contain no-repeat}
+html.tabs-mini .tab-bg{inset:0;filter:brightness(.85)}
+html.tabs-mini .tab-row.current{border-color:#fff}
+html.tabs-mini .tab-row.current .tab-bg{filter:none}
+html.tabs-mini .tab-row.asleep .tab-bg{filter:brightness(.4) grayscale(.8)}
+html.tabs-mini .tab-spin{position:absolute;left:4px;bottom:4px;margin:0}
+html.tabs-mini #tabs-side button.tab-close{display:none}
+html.tabs-mini #tabs-side .current button.tab-close{display:block;position:absolute;top:0;right:0;width:20px;height:20px;margin:0}
+html.tabs-mini #tabs-side .current button.tab-close img{width:10px;height:10px}
+html.tabs-mini #tabs-side #tabs-clear{display:none}
+@media(hover:hover){
+html.tabs-mini #tabs-side .tab-row:is(:hover,:focus-within) button.tab-close{display:block;position:absolute;top:0;right:0;width:22px;height:22px;margin:0}
+html.tabs-mini #tabs-side .tab-row:is(:hover,:focus-within) button.tab-close img{width:11px;height:11px}
+}
+#tabs-side .tab-row{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#tabs-side .tab-row.dragging,#tabs-side .tab-row.dragging button{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){#vw-view-area>iframe#vw-iframe{animation:none}}
+#vw-view-area>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+#vw-view-area>iframe#vw-iframe{visibility:visible}
+</style>
+<aside id="tabs-side" aria-label="Game tabs">
+  <button type="button" id="tabs-mini"></button>
+  <div id="tabs-list"></div>
+  <button type="button" id="tabs-clear" hidden>Close all</button>
+</aside>
+<script>
+(function(){
+  function settings(){ try { return JSON.parse(localStorage.getItem('mt_settings')) || {}; } catch(e) { return {}; } }
+  var off = !!settings().disableTabs;
+  var toggle = document.getElementById('tabs-toggle');
+  toggle.setAttribute('aria-checked', String(off));
+  document.getElementById('tabs-toggle-label').textContent = off ? 'on' : 'off';
+  window.tabsToggle = function(){
+    var s = settings(); s.disableTabs = !off;
+    try { localStorage.setItem('mt_settings', JSON.stringify(s)); } catch(e) { return; }
+    location.reload();
+  };
+  toggle.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.tabsToggle(); } };
+  var sleepOn = settings().sleepTabs !== false, afterSleepChange = function(){};
+  var sleepSwitch = document.getElementById('sleep-toggle');
+  function sleepUI(){ sleepSwitch.setAttribute('aria-checked', String(sleepOn)); document.getElementById('sleep-toggle-label').textContent = sleepOn ? 'on' : 'off'; }
+  window.sleepToggle = function(){
+    sleepOn = !sleepOn;
+    var s = settings(); s.sleepTabs = sleepOn;
+    try { localStorage.setItem('mt_settings', JSON.stringify(s)); } catch(e) {}
+    sleepUI(); afterSleepChange();
+  };
+  sleepSwitch.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.sleepToggle(); } };
+  sleepUI();
+  // with tabs disabled, leave the original single-game viewer untouched
+  if (off) { document.documentElement.classList.add('no-tabs'); return; }
+
+  var open = window.vwOpen, close = window.vwClose;
+  var viewer = document.getElementById('vw-viewer'), area = document.getElementById('vw-view-area');
+  var list = document.getElementById('tabs-list');
+  var loading = document.getElementById('vw-loading'), video = document.getElementById('vw-loading-video');
+  var clearButton = document.getElementById('tabs-clear');
+  var tabs = [], current = null, panel = null, panelClose = {};
+  var miniButton = document.getElementById('tabs-mini');
+  function setMini(mini){
+    document.documentElement.classList.toggle('tabs-mini', mini);
+    miniButton.textContent = mini ? '»' : '«';
+    miniButton.title = mini ? 'Expand sidebar' : 'Collapse sidebar';
+    miniButton.setAttribute('aria-label', miniButton.title);
+  }
+  var switchTimer;
+  miniButton.onclick = function(){
+    document.documentElement.classList.add('tabs-switching');
+    miniButton.offsetWidth; // apply the transition before the width changes
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(function(){ document.documentElement.classList.remove('tabs-switching'); }, 350);
+    var s = settings(); s.tabsMini = !document.documentElement.classList.contains('tabs-mini');
+    setMini(s.tabsMini);
+    try { localStorage.setItem('mt_settings', JSON.stringify(s)); } catch(e) {}
+  };
+  setMini(settings().tabsMini !== false);
+  document.getElementById('vw-iframe').remove();
+
+  function el(tag, cls, text){ var e = document.createElement(tag); e.className = cls; if (text) e.textContent = text; return e; }
+  var dragging = null;
+  function makeFrame(t){
+    var f = t.frame = document.createElement('iframe');
+    f.setAttribute('allow', 'pointer-lock *; fullscreen *; gamepad *; autoplay *; clipboard-read *; clipboard-write *');
+    f.setAttribute('allowfullscreen', '');
+    area.appendChild(f);
+    f.addEventListener('load', function(){
+      if (t.frame !== f || !t.loading) return;
+      t.loading = false;
+      if (t === current) { loading.style.display = 'none'; video.pause(); }
+      render();
+    });
+  }
+  function noteTab(title, href){
+    // Discord refuses to be embedded, so its tab holds a button that opens it
+    var frame = document.createElement('iframe'), link = document.createElement('a');
+    link.href = href; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Open ' + title + ' in browser';
+    link.setAttribute('style', 'color:#fff;border:2px solid #475569;border-radius:12px;padding:14px 20px;font:18px sans-serif;text-decoration:none');
+    frame.srcdoc = '<body style="margin:0;height:100vh;display:grid;place-items:center;background:#000">' + link.outerHTML;
+    area.appendChild(frame);
+    return { title: title, url: href, frame: frame, note: true, loaded: true, loading: false };
+  }
+  function sleepOthers(keep){
+    tabs.forEach(function(o){
+      if (o === keep || o.panel || o.note || !o.loaded) return;
+      o.frame.remove(); makeFrame(o);
+      o.loaded = o.loading = false; o.unlocked = true;
+    });
+  }
+  afterSleepChange = function(){ if (sleepOn && current && !window.mcLocked) { sleepOthers(current); render(); } };
+  // borrow the thumbnail from the game's card
+  function findThumb(t){
+    if (t.thumb || t.panel || t.note) return;
+    var card = Array.prototype.filter.call(document.querySelectorAll('.card'), function(c){
+      var n = c.querySelector('.card-title-text'); return n && n.textContent.trim() === t.title.trim();
+    })[0];
+    if (!card) return;
+    var img = card.querySelector('.card-img'), ph = card.querySelector('.card-img-placeholder');
+    if (img) t.thumb = 'url(' + JSON.stringify(img.src) + ')';
+    else if (ph) t.thumb = ph.style.backgroundImage;
+  }
+  function save(){
+    var data = tabs.filter(function(t){ return !t.closing && !/^blob:/.test(t.url); })
+      .map(function(t){ return { url: t.url, title: t.title, panel: t.panel, note: t.note, thumb: t.thumb }; });
+    try { localStorage.setItem('mt_tabs', JSON.stringify(data)); } catch(e) {}
+  }
+  function restore(){
+    var data; try { data = JSON.parse(localStorage.getItem('mt_tabs')) || []; } catch(e) { data = []; }
+    data.forEach(function(d){
+      var t = d.note ? noteTab(d.title, d.url) : { url: d.url, title: d.title, panel: d.panel, loaded: false, loading: false };
+      if (!d.note && !d.panel) makeFrame(t);
+      t.thumb = d.thumb; t.seen = true; tabs.push(t);
+    });
+  }
+  function setIcon(button, src){
+    button.classList.add('has-icon');
+    button.style.setProperty('--icon', 'url(' + JSON.stringify(src) + ')');
+  }
+  function render(){
+    if (dragging) return;
+    clearButton.hidden = !tabs.length;
+    var active = panel || (viewer.classList.contains('open') ? current : null);
+    list.textContent = '';
+    var first = el('div', 'tab-row' + (active ? '' : ' current'));
+    var homeTab = el('button', 'tab-name', 'Home'); homeTab.onclick = home;
+    homeTab.title = 'Home';
+    setIcon(homeTab, 'https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/home.png');
+    first.appendChild(homeTab); list.appendChild(first);
+    tabs.forEach(function(t){
+      var row = el('div', 'tab-row' + (t === active ? ' current' : '') + (t.seen ? '' : ' new'));
+      t.seen = true;
+      findThumb(t);
+      if (t.thumb) { var bg = el('div', 'tab-bg'); bg.style.backgroundImage = t.thumb; row.appendChild(bg); }
+      if (t.loading) row.appendChild(el('span', 'tab-spin'));
+      if (sleepOn && !t.loaded && !t.panel) row.classList.add('asleep');
+      row.tab = t;
+      row.onpointerdown = function(e){ press(e, row); };
+      row.oncontextmenu = function(e){ if (press.touch) e.preventDefault(); };
+      var name = el('button', 'tab-name', t.title); name.title = t.title;
+      var headerIcon = document.querySelector('.site-header .nav-icon-btn[title="' + t.title + '"] img');
+      if (!t.thumb && (t.panel || t.note) && headerIcon) setIcon(name, headerIcon.src);
+      else name.dataset.initial = t.thumb ? '' : t.title.charAt(0).toUpperCase();
+      name.disabled = !!window.mcLocked && t !== current && !t.panel;
+      name.onclick = function(){ show(t); };
+      var x = document.querySelector('#vw-header .vw-btn-close').cloneNode(true);
+      x.classList.add('tab-close'); x.setAttribute('aria-label', 'Close ' + t.title);
+      x.onclick = function(){ closeTab(t); };
+      row.append(name, x); list.appendChild(row);
+      if (t.closing) collapse(row, Date.now() - t.closing);
+    });
+    save();
+  }
+  function activate(t){
+    if (current) current.frame.removeAttribute('id');
+    current = t;
+    if (t) t.frame.id = 'vw-iframe';
+  }
+  function hidePanel(){ if (panel) { panelClose[panel.panel](); panel = null; } }
+  function show(t){
+    if (t.panel) {
+      if (panel === t) hidePanel();
+      home(); panel = t; window[t.panel + 'Open'](t.url); render(); return;
+    }
+    if (window.mcLocked && t !== current) return;
+    hidePanel();
+    activate(t);
+    if (!t.loaded) load(t);
+    if (sleepOn && !window.mcLocked) sleepOthers(t);
+    window.vwSetCurrent(t.url, t.title);
+    loading.style.display = t.loading ? 'flex' : 'none';
+    if (t.loading) video.play().catch(function(){}); else video.pause();
+    viewer.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    render();
+    t.frame.focus();
+  }
+  function home(){
+    hidePanel();
+    viewer.classList.remove('open');
+    video.pause();
+    document.body.style.overflow = '';
+    render();
+  }
+  // slide the row out and shrink it so the tabs below glide up
+  function collapse(row, elapsed){
+    row.style.pointerEvents = 'none';
+    row.style.overflow = 'hidden';
+    var a = row.animate([
+      { height: row.offsetHeight + 'px', opacity: 1, transform: 'none', marginBottom: '0px' },
+      { height: row.offsetHeight + 'px', opacity: 0, transform: 'translateX(-100%)', marginBottom: '0px', offset: .55 },
+      { height: '0px', opacity: 0, transform: 'translateX(-100%)', marginBottom: '-6px', borderTopWidth: '0px', borderBottomWidth: '0px' }
+    ], { duration: CLOSE_MS, easing: 'ease-in-out', fill: 'forwards' });
+    a.currentTime = elapsed;
+  }
+  var CLOSE_MS = 280;
+  function closeTab(t){
+    var i = tabs.indexOf(t); if (i < 0 || t.closing) return;
+    var row = list.children[i + 1];   // child 0 is Home
+    if (!row || !row.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { removeTab(t); return; }
+    t.closing = Date.now();
+    collapse(row, 0);
+    setTimeout(function(){ removeTab(t); }, CLOSE_MS);
+  }
+  function removeTab(t){
+    var i = tabs.indexOf(t); if (i < 0) return;
+    if (t.panel) { if (panel === t) hidePanel(); if (t.panel === 'cinema') cinemaUnload(); tabs.splice(i, 1); render(); return; }
+    var wasCurrent = t === current, wasShown = viewer.classList.contains('open');
+    if (wasCurrent) { close(); current = null; }   // also dismisses a pending math question
+    t.frame.remove(); tabs.splice(i, 1);
+    var next = tabs.slice(i).concat(tabs.slice(0, i).reverse()).filter(function(o){ return !o.panel && !o.closing; })[0];
+    if (wasCurrent && next) { if (wasShown) show(next); else { activate(next); window.vwSetCurrent(next.url, next.title); } }
+    render();
+  }
+  function load(t){
+    t.loaded = t.loading = true;
+    if (t.unlocked && window.vwReopen) {   // waking: no second use count or math question
+      var track = window.trackUse; window.trackUse = function(){};
+      try { window.vwReopen(t.url, t.title); } finally { window.trackUse = track; }
+    } else open(t.url, t.title);
+    if (window.mcLocked) t.loading = false;
+  }
+  // open a game in its own tab and switch to it
+  window.vwOpen = function(url, title){
+    title = title || 'Game';
+    var existing = tabs.filter(function(t){ return !t.closing && (t.url === url || (/^blob:/.test(url) && t.title === title)); })[0];
+    if (existing) { show(existing); return; }
+    var t = { url: url, title: title, loaded: false, loading: false };
+    makeFrame(t);
+    tabs.push(t);
+    // a pending math question stays on screen; the new tab loads when clicked later
+    if (!window.mcLocked) show(t);
+    else if (current) show(current);
+    else render();
+  };
+  window.vwClose = function(){ if (current) closeTab(current); };
+  // header panels live in tabs; their own close buttons also close the tab
+  ['bot', 'chat', 'cinema', 'partners', 'settings'].forEach(function(name){
+    panelClose[name] = window[name + 'Close'];
+    window[name + 'Close'] = function(){
+      var t = tabs.filter(function(o){ return o.panel === name; })[0];
+      if (t) closeTab(t); else panelClose[name]();
+    };
+  });
+  var reload = window.vwReload;
+  window.vwReload = function(){
+    if (current && current.note) return;
+    // tab frames only hide the loading screen for tabs marked as loading
+    if (current && !window.mcLocked) { current.loading = true; render(); }
+    return reload.apply(this, arguments);
+  };
+  // header buttons add a tab instead of opening right away
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.site-header .nav-icon-btn'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var title = b.title;
+    var existing = tabs.filter(function(t){ return !t.closing && t.title === title; })[0];
+    if (existing) { show(existing); return; }
+    var name = { Bot: 'bot', Chat: 'chat', Cinema: 'cinema', Partners: 'partners', Settings: 'settings' }[title];
+    if (name) tabs.push({ title: title, panel: name, url: b.href });
+    else tabs.push(noteTab(title, b.href));
+    if (name && name !== 'partners') show(tabs[tabs.length - 1]);
+    else render();
+  }, true);
+  // live reordering: drag with a mouse, or press and hold on touch screens
+  var dragged = false;
+  function press(e, row){
+    press.touch = e.pointerType !== 'mouse';
+    if (dragging || e.button !== 0 || !e.isPrimary || e.target.closest('.tab-close')) return;
+    var id = e.pointerId, x = e.clientX, y = e.clientY;
+    var hold = press.touch ? setTimeout(start, 300) : null;
+    function start(){
+      if (!row.isConnected) return stop();
+      dragging = row; row.classList.add('dragging'); list.classList.add('sorting');
+      if (press.touch && navigator.vibrate) navigator.vibrate(15);
+    }
+    function move(ev){
+      if (ev.pointerId !== id) return;
+      if (ev.pointerType === 'mouse' && !ev.buttons) return stop();
+      if (!dragging) {
+        var far = Math.hypot(ev.clientX - x, ev.clientY - y);
+        if (hold === null) { if (far > 5) start(); }
+        else if (far > 8) stop();   // the finger is scrolling, not holding
+        if (!dragging) return;
+      }
+      var edge = list.getBoundingClientRect();
+      if (ev.clientY < edge.top + 30) list.scrollTop -= 10;
+      else if (ev.clientY > edge.bottom - 30) list.scrollTop += 10;
+      var pos = ev.clientY - edge.top - list.clientTop + list.scrollTop;
+      var rows = Array.prototype.slice.call(list.children, 1);
+      var over = rows.filter(function(r){ return pos >= r.offsetTop && pos <= r.offsetTop + r.offsetHeight; })[0];
+      if (!over || over === row) return;
+      var target = pos < over.offsetTop + over.offsetHeight / 2 ? over : over.nextSibling;
+      if (target === row || target === row.nextSibling) return;
+      slide(rows, function(){ list.insertBefore(row, target); });
+    }
+    function up(ev){ if (ev.pointerId === id) stop(); }
+    function stop(){
+      clearTimeout(hold);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      if (dragging !== row) return;
+      dragging = null; list.classList.remove('sorting');
+      var moved = row.tab;
+      dragged = true; setTimeout(function(){ dragged = false; }, 50);
+      var order = Array.prototype.slice.call(list.children, 1).map(function(r){ return r.tab; });
+      tabs.sort(function(p, q){ return order.indexOf(p) - order.indexOf(q); });
+      render();
+      settle(moved);
+    }
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  }
+  function calm(){ return !list.animate || matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  // rows glide from where they were to where they end up
+  function slide(rows, reorder){
+    var before = rows.map(function(r){ return r.getBoundingClientRect().top; });
+    reorder();
+    if (calm()) return;
+    rows.forEach(function(r, i){
+      if (r.slideAnim) r.slideAnim.cancel();
+      var delta = before[i] - r.getBoundingClientRect().top;
+      if (delta) r.slideAnim = r.animate([{ translate: '0 ' + delta + 'px' }, { translate: '0 0' }], { duration: 200, easing: 'ease-out' });
+    });
+  }
+  // a small bounce when the tab is dropped
+  function settle(t){
+    var row = Array.prototype.filter.call(list.children, function(r){ return r.tab === t; })[0];
+    if (row && !calm()) row.animate([{ scale: '.94' }, { scale: '1.04' }, { scale: '1' }], { duration: 260, easing: 'ease-out' });
+  }
+  // keep the list from scrolling while a tab is being dragged
+  list.addEventListener('touchmove', function(e){ if (dragging) e.preventDefault(); }, { passive: false });
+  // letting go after a drag must not also open the tab
+  list.addEventListener('click', function(e){ if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+  var clearTimer;
+  clearButton.onclick = function(){
+    if (!clearTimer) {   // second click confirms
+      clearButton.textContent = 'Click again to confirm';
+      clearTimer = setTimeout(function(){ clearTimer = null; clearButton.textContent = 'Close all'; }, 3000);
+      return;
+    }
+    clearTimeout(clearTimer); clearTimer = null; clearButton.textContent = 'Close all';
+    var doomed = tabs.slice();
+    doomed.forEach(function(t, i){ t.closing = Date.now(); if (list.children[i + 1].animate) collapse(list.children[i + 1], 0); });
+    setTimeout(function(){
+      if (doomed.indexOf(current) >= 0) { close(); current = null; }
+      if (doomed.indexOf(panel) >= 0) hidePanel();
+      doomed.forEach(function(t){ if (t.frame) t.frame.remove(); if (t.panel === 'cinema') cinemaUnload(); });
+      tabs = tabs.filter(function(t){ return doomed.indexOf(t) < 0; });
+      render();
+    }, CLOSE_MS);
+  };
+  // add thumbnails once the game cards arrive
+  var grid = document.querySelector('.item-grid');
+  if (grid) new MutationObserver(function(){ if (tabs.some(function(t){ return !t.thumb && !t.panel && !t.note; })) render(); }).observe(grid, { childList: true, subtree: true });
+  // refresh the disabled state once a math question is solved
+  new MutationObserver(function(){ if (!window.mcLocked) list.querySelectorAll('.tab-name').forEach(function(b){ b.disabled = false; }); })
+    .observe(area, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  restore();
+  render();
+})();
+</script>
+<style>
+.random-thumb{position:relative;height:180px;background:#1b1f23 center/cover no-repeat}
+.random-thumb::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35) url("https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/icons/randomcard.png") center/70% no-repeat}
+</style>
+<script>
+(function(){
+  var grid = document.querySelector('.item-grid');
+  var card = document.createElement('div');
+  card.className = 'card random-card';
+  card.tabIndex = 0;
+  card.setAttribute('role', 'button');
+  card.setAttribute('aria-label', 'Open a random game');
+  card.innerHTML = '<div class="random-thumb"></div><div class="card-title-bar item-label"><span class="card-title-text">Random game</span></div>';
+  var thumb = card.firstChild, last = null, waiting = false;
+  function games(){ return Array.prototype.slice.call(grid.querySelectorAll('a.card')); }
+  function pick(list){ return list[Math.floor(Math.random() * list.length)]; }
+  function open(){
+    var all = games(); if (!all.length) return;
+    var title = document.getElementById('vw-title').textContent;
+    var others = all.filter(function(c){ return c.querySelector('.card-title-text').textContent !== title; });
+    pick(others.length ? others : all).click();   // same path as clicking that game's card
+  }
+  card.onclick = open;
+  card.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+  // show another game's picture, swapping only once it has downloaded
+  function cycle(){
+    if (document.hidden || waiting || !card.isConnected) return;
+    if (document.getElementById('vw-viewer').classList.contains('open')) return;
+    var next = pick(games().filter(function(c){ return c !== last; }));
+    if (!next) return;
+    last = next;
+    var img = next.querySelector('.card-img'), ph = next.querySelector('.card-img-placeholder');
+    if (!img) { if (ph) thumb.style.backgroundImage = ph.style.backgroundImage; return; }
+    var src = img.src, load = new Image();
+    waiting = true;
+    load.onload = function(){ waiting = false; thumb.style.backgroundImage = 'url(' + JSON.stringify(src) + ')'; };
+    load.onerror = function(){ waiting = false; };
+    load.src = src;
+  }
+  // the grid is rebuilt when the game list arrives, so add the card after that
+  function settings(){ try { return JSON.parse(localStorage.getItem('mt_settings')) || {}; } catch(e) { return {}; } }
+  var enabled = settings().randomButton !== false;
+  var toggle = document.getElementById('random-toggle');
+  function toggleUI(){
+    toggle.setAttribute('aria-checked', String(enabled));
+    document.getElementById('random-toggle-label').textContent = enabled ? 'on' : 'off';
+  }
+  window.randomToggle = function(){
+    enabled = !enabled;
+    var s = settings(); s.randomButton = enabled;
+    try { localStorage.setItem('mt_settings', JSON.stringify(s)); } catch(e) {}
+    toggleUI();
+    if (enabled) place(); else card.remove();
+  };
+  toggle.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.randomToggle(); } };
+  toggleUI();
+  function place(){ if (enabled && !card.isConnected && games().length) { grid.prepend(card); cycle(); } }
+  new MutationObserver(place).observe(grid, { childList: true });
+  place();
+  setInterval(cycle, 1000);
+})();
+</script>
+<style>
+/* compact settings: names up front, descriptions on hover */
+#settings-body{gap:8px}
+#settings-body>*{flex-shrink:0}
+#settings-body .settings-section{gap:8px;padding:12px 16px;border:1px solid #1f2628;border-radius:12px;background:#0b0d0e;transition:background .25s,border-color .25s}
+#settings-body .settings-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px}
+#settings-body .settings-row>*{grid-column:1/-1;min-width:0}
+#settings-body .settings-row-title{grid-area:1/1;line-height:32px}
+#settings-body .settings-row>.vanta-toggle-row{grid-area:1/2;padding:0;justify-content:flex-end}
+#settings-body .settings-row-desc{grid-row:2;max-height:0;opacity:0;overflow:hidden;transform:translateY(-6px);transition:max-height .3s ease,opacity .25s ease,transform .3s ease,margin .3s ease}
+#settings-body .settings-row>:not(.settings-row-title,.settings-row-desc,.vanta-toggle-row,#page-title-feedback){margin-top:8px}
+#settings-body .settings-section:is(.show,:has(:focus-visible)) .settings-row-desc{max-height:90px;opacity:1;transform:none;margin:4px 0 2px}
+#settings-body .settings-section:is(.show,:has(:focus-visible)){background:#121617;border-color:#344043}
+@media(hover:hover){
+#settings-body .settings-section:hover{background:#121617;border-color:#344043}
+#settings-body .settings-section:hover .settings-row-desc{max-height:90px;opacity:1;transform:none;margin:4px 0 2px}
+}
+#settings-panel.open #settings-body>*{animation:setting-in .35s ease-out backwards}
+#settings-panel.open #settings-body>:nth-child(2){animation-delay:.03s}
+#settings-panel.open #settings-body>:nth-child(3){animation-delay:.06s}
+#settings-panel.open #settings-body>:nth-child(4){animation-delay:.09s}
+#settings-panel.open #settings-body>:nth-child(5){animation-delay:.12s}
+#settings-panel.open #settings-body>:nth-child(6){animation-delay:.15s}
+#settings-panel.open #settings-body>:nth-child(7){animation-delay:.18s}
+#settings-panel.open #settings-body>:nth-child(n+8){animation-delay:.21s}
+@keyframes setting-in{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){#settings-body .settings-section,#settings-body .settings-row-desc{transition:none}#settings-panel.open #settings-body>*{animation:none}}
+</style>
+<script>
+// touch screens have no hover: tap a setting to show or hide its description
+document.getElementById('settings-body').addEventListener('click', function(e){
+  if (matchMedia('(hover:hover)').matches || e.target.closest('button,input,label,[role="switch"]')) return;
+  var section = e.target.closest('.settings-section'); if (section) section.classList.toggle('show');
+});
+</script>
+<style>
+#vw-fs-exit{display:none;position:absolute;top:8px;right:8px;z-index:5;padding:8px 12px;border:2px solid #475569;border-radius:10px;background:#000c;color:#fff;font:14px sans-serif;cursor:pointer}
+html.fs-fill #vw-viewer{left:0!important;z-index:10001}
+html.fs-fill #vw-header{display:none}
+html.fs-fill #vw-fs-exit{display:block}
+</style>
+<script>
+(function(){
+  var area = document.getElementById('vw-view-area'), root = document.documentElement;
+  var exit = document.createElement('button');
+  exit.type = 'button'; exit.id = 'vw-fs-exit'; exit.textContent = 'Exit fullscreen';
+  exit.onclick = function(){ root.classList.remove('fs-fill'); };
+  area.appendChild(exit);
+  // if the browser refuses real fullscreen, fill the window with the game instead
+  function fill(){ root.classList.add('fs-fill'); }
+  window.vwFullscreen = function(){
+    var request = area.requestFullscreen || area.webkitRequestFullscreen;
+    if (!request) return fill();
+    try { var result = request.call(area); if (result && result.catch) result.catch(fill); }
+    catch (e) { fill(); }
+  };
+})();
+</script>
+<style>html.bg-covered #css-fog,html.bg-covered #christmas-snow{display:none!important}</style>
+<script>
+(function(){
+  var root = document.documentElement, timer;
+  var panels = ['vw-viewer','settings-panel','bot-panel','chat-panel','cinema-panel','partners-panel']
+    .map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  function covered(){
+    return panels.some(function(p){ return p.classList.contains('open') || p.getAttribute('aria-hidden') === 'false'; });
+  }
+  function update(){
+    clearTimeout(timer);
+    if (covered()) {
+      // wait for the slide-up to finish before hiding what is behind it
+      timer = setTimeout(function(){ root.classList.add('bg-covered'); }, 300);
+    } else {
+      root.classList.remove('bg-covered');
+      var snow = document.getElementById('christmas-snow');
+      if (snow && snow._resume) snow._resume();
+    }
+  }
+  var watch = new MutationObserver(update);
+  panels.forEach(function(p){ watch.observe(p, { attributes: true, attributeFilter: ['class', 'aria-hidden'] }); });
+  update();
+})();
+</script>
+<script>
+(function(){
+  function settings(){ try { return JSON.parse(localStorage.getItem('mt_settings')) || {}; } catch(e) { return {}; } }
+  var on = settings().newBadge !== false;
+  var toggle = document.getElementById('new-toggle');
+  function apply(){
+    document.documentElement.classList.toggle('no-new-badge', !on);
+    toggle.setAttribute('aria-checked', String(on));
+    document.getElementById('new-toggle-label').textContent = on ? 'on' : 'off';
+  }
+  window.newBadgeToggle = function(){
+    on = !on;
+    var s = settings(); s.newBadge = on;
+    try { localStorage.setItem('mt_settings', JSON.stringify(s)); } catch(e) {}
+    apply();
+  };
+  toggle.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.newBadgeToggle(); } };
+  apply();
+})();
+</script>
+</body></html>

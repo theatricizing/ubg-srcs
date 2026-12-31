@@ -1,0 +1,1619 @@
+[
+  {
+    "title": "2048",
+    "url": "2048.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/2048logo.jpeg"
+  },
+  {
+    "title": "Age of War",
+    "url": "ageofwar.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ageofwarlogo.jpg"
+  },
+  {
+    "title": "3D Geometry Dash",
+    "url": "3dgeodash.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/3dgeodashlogo.jpg"
+  },
+  {
+    "title": "Jelly Mario",
+    "url": "jellymariofixed.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/jellymariologo.jpg"
+  },
+  {
+    "title": "Age of War 2",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/Age of War 2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ageofwar2logo.jpg"
+  },
+  {
+    "title": "Agario Lite",
+    "url": "agariolite.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/agariolitelogo.jpg"
+  },
+  {
+    "title": "Among Us",
+    "url": "amongus.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/amonguslogo.jpg"
+  },
+  {
+    "title": "Angry Birds Space",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/angrybirdsspace.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/angrybirdsspacelogo.jpg"
+  },
+  {
+    "title": "Awesome Tanks 2",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/awesometanks2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/awesometanks2.jpg"
+  },
+  {
+    "title": "Backrooms",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/Backrooms.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/backroomslogo.jpg"
+  },
+  {
+    "title": "Baseball Bros",
+    "url": "Baseball Bros.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/baseballbroslogo.jpg"
+  },
+  {
+    "title": "Basketball Bros",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/Baseball Bros.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/basketballbroslogo.jpg"
+  },
+  {
+    "title": "Basketball Stars",
+    "url": "Basketball Stars.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/basketballstarslogo.jpg"
+  },
+  {
+    "title": "Bit Planes",
+    "url": "bitplanes.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/bitplaneslogo.jpg"
+  },
+  {
+    "title": "Blocky Snakes",
+    "url": "Blocky Snakes.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/blockysnakeslogo.jpg"
+  },
+  {
+    "title": "Brotato",
+    "url": "brotato.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/brotatologo.jpg"
+  },
+  {
+    "title": "Candy Crush",
+    "url": "candycrush.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/candycrushlogo.jpg"
+  },
+  {
+    "title": "Chess",
+    "url": "Chess.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/chesslogo.jpeg"
+  },
+  {
+    "title": "Cluster Rush",
+    "url": "clusterrush.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/clusterrushlogo.jpg"
+  },
+  {
+    "title": "Cookie Clicker",
+    "url": "cookieclicker.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/cookieclickerlogo.jpg"
+  },
+  {
+    "title": "Crazy Motorcycle",
+    "url": "crazymotorcycle.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/crazymotorcyclelogo.jpg"
+  },
+  {
+    "title": "Crossy Road",
+    "url": "crossyroad.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/crossyroadlogo.jpg"
+  },
+  {
+    "title": "Dread Head Parkour",
+    "url": "dreadheadparkour.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/dreadheadparkourlogo.jpg"
+  },
+  {
+    "title": "Drive Mad",
+    "url": "drivemad.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/drive-mad-logo.png"
+  },
+  {
+    "title": "Drift Boss",
+    "url": "Drift Boss.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/driftbosslogo.jpg"
+  },
+  {
+    "title": "Duck Life 3",
+    "url": "ducklife3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/ducklife3.jpg"
+  },
+  {
+    "title": "Duck Life 4",
+    "url": "Duck Life 4.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ducklife4.jpg"
+  },
+  {
+    "title": "Duck Life 5",
+    "url": "ducklife5.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/ducklife5.jpg"
+  },
+  {
+    "title": "Eagle Ride",
+    "url": "Eagle Ride.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/eagleridelogo.jpg"
+  },
+  {
+    "title": "Earn to Die",
+    "url": "earntodie.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/earntodielogo.jpg"
+  },
+  {
+    "title": "Eggy Car",
+    "url": "eggycar.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/eggycarlogo.jpg"
+  },
+  {
+    "title": "Elastic Face",
+    "url": "elasticface.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/elasticfacelogo.jpg"
+  },
+  {
+    "title": "Escaping the Prison",
+    "url": "escapingtheprison.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/escapingtheprisonlogo.jpg"
+  },
+  {
+    "title": "FNAF",
+    "url": "FNAF.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/fnaflogo.jpg"
+  },
+  {
+    "title": "FNAF 4",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/fnaf4.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/fnaf4logo.jpg"
+  },
+  {
+    "title": "Flood Runner 3",
+    "url": "floodrunner3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/floodrunner3logo.jpg"
+  },
+  {
+    "title": "Flood Runner 4",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/Flood Runner 4.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/floodrunner4logo.jpg"
+  },
+  {
+    "title": "Funny Battle",
+    "url": "funnybattle.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/funnybattlelogo.jpg"
+  },
+  {
+    "title": "Funny Battle 2",
+    "url": "funnybattle2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/funnybattle2logo.jpg"
+  },
+  {
+    "title": "Geometry Dash Scratch",
+    "url": "https://ghproxy.mirror.skybyte.me/https://raw.githubusercontent.com/canvas-cdn-source/mathassignments/main/geodashscratch.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/geodashscratchlogo.jpg"
+  },
+  {
+    "title": "Getaway Shootout",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/Getaway Shootout.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/getawayshootoutlogo.jpg"
+  },
+  {
+    "title": "Google Dino",
+    "url": "googledino.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/googledinologo.jpeg"
+  },
+  {
+    "title": "Granny",
+    "url": "granny.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/grannylogo.jpg"
+  },
+  {
+    "title": "Guess Their Answer",
+    "url": "Guess Their Answer.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/guesstheiranswerlogo.jpg"
+  },
+  {
+    "title": "Happy Wheels",
+    "url": "Happy Wheels.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/happywheelslogo.jpg"
+  },
+  {
+    "title": "Karate Bros",
+    "url": "Karate Bros.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/karatebroslogo.jpg"
+  },
+  {
+    "title": "Melon Playground",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/melonplayground.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/melonplaygroundlogo.jpg"
+  },
+  {
+    "title": "Minecraft 1.9.4",
+    "url": "Minecraft 1.9.4.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/minecraftlogosforoldversions.jpg"
+  },
+  {
+    "title": "Minecraft 1.12.2",
+    "url": "Minecraft 1.12.2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/minecraftlogosforoldversions.jpg"
+  },
+  {
+    "title": "Minecraft Alpha 1.2.6",
+    "url": "Minecraft Alpha 1.2.6.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/minecraftlogosforoldversions.jpg"
+  },
+  {
+    "title": "Minecraft Beta 1.3",
+    "url": "Minecraft Beta 1.3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/minecraftlogosforoldversions.jpg"
+  },
+  {
+    "title": "Minecraft Beta 1.7.3",
+    "url": "Minecraft Beta 1.7.3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/minecraftlogosforoldversions.jpg"
+  },
+  {
+    "title": "Minecraft Indev",
+    "url": "Minecraft Indev.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/minecraftlogosforoldversions.jpg"
+  },
+  {
+    "title": "Monkey Mart",
+    "url": "monkeymart.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/monkeymartlogo.jpg"
+  },
+  {
+    "title": "Moto X3M",
+    "url": "motox3m.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/motox3mlogo.jpg"
+  },
+  {
+    "title": "Moto X3M 3",
+    "url": "motox3m3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/motox3m3logo.jpg"
+  },
+  {
+    "title": "Moto X3M Spooky",
+    "url": "motox3mspooky",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/motox3mspookylandlogo.jpg"
+  },
+  {
+    "title": "Mountain Bike Racer",
+    "url": "mountainbikeracer.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/mountainbikeracer.jpeg"
+  },
+  {
+    "title": "Opposite Day",
+    "url": "oppositeday.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/oppositedaylogo.jpeg"
+  },
+  {
+    "title": "Paper.io 2",
+    "url": "paperio2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/paperio2logo.jpg"
+  },
+  {
+    "title": "Papa's Burgeria",
+    "url": "papasburgeria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/papasburgeria.jpg"
+  },
+  {
+    "title": "Papa's Cheeseria",
+    "url": "papascheeseria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/papas-cheeseria.jpg"
+  },
+  {
+    "title": "Papa's Cupcakeria",
+    "url": "papascupcakeria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/papas-cupcakeria.jpg"
+  },
+  {
+    "title": "Papa's Donuteria",
+    "url": "papasdonuteria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/papasdonuteria.jpg"
+  },
+  {
+    "title": "Papa's Freezeria",
+    "url": "papasfreezeria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/papas-freezeria.jpg"
+  },
+  {
+    "title": "Papa's Hot Doggeria",
+    "url": "papashotdoggeria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/papas-hotdoggeria.jpg"
+  },
+  {
+    "title": "Papa's Pancakeria",
+    "url": "papaspancakeria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/papaspancakerialogo.jpg"
+  },
+  {
+    "title": "Papa's Pastaria",
+    "url": "papaspastaria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/papaspasterialogo.jpg"
+  },
+  {
+    "title": "Papa's Pizzeria",
+    "url": "papaspizzeria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/papas-pizzeria.jpg"
+  },
+  {
+    "title": "Papa's Tacomia",
+    "url": "papastacomia.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/papastacomia.jpg"
+  },
+  {
+    "title": "Papa's Wingeria",
+    "url": "papaswingeria.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/papaswingeria.jpg"
+  },
+  {
+    "title": "Silk",
+    "url": "silk.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/silk.jpg"
+  },
+  {
+    "title": "Slope 2 Player",
+    "url": "slope2player.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/slope2playerlogo.jpg"
+  },
+  {
+    "title": "Slow Roads",
+    "url": "slowroads.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/slowroadslogo.jpg"
+  },
+  {
+    "title": "Snow Rider",
+    "url": "snowrider.htm",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/snowrider3dlogo.jpg"
+  },
+  {
+    "title": "Soccer Bros",
+    "url": "soccerbros.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/soccerbroslogo.jpg"
+  },
+  {
+    "title": "Stack",
+    "url": "stack.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/stacklogo.jpg"
+  },
+  {
+    "title": "Steal Brainrot",
+    "url": "stealbrainrot.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/stealbrainrotlogo.jpg"
+  },
+  {
+    "title": "Super Chibi Knight",
+    "url": "superchibiknight.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/superchibiknightlogo.jpg"
+  },
+  {
+    "title": "Territorial.io",
+    "url": "territorialio.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/territorialiologo.jpg"
+  },
+  {
+    "title": "Tiny Fishing",
+    "url": "tinyfishing.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/tinyfishinglogo.jpg"
+  },
+  {
+    "title": "Wave Dash",
+    "url": "wavedash.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/waveydashlogo.jpg"
+  },
+  {
+    "title": "100-in-1 NES",
+    "url": "100in1nes.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/100inoneneslogo.jpeg"
+  },
+  {
+    "title": "10 Bullets",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/10bullets.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/10bulletslogo.jpg"
+  },
+  {
+    "title": "Snow Road",
+    "url": "snowroad.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/snowroad.jpg"
+  },
+  {
+    "title": "Skibidi Toilet IO",
+    "url": "skibiditoiletio.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/skibidi-toilet-io.jpg"
+  },
+  {
+    "title": "Sandtris",
+    "url": "sandtris.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/sandtris.jpg"
+  },
+  {
+    "title": "Noob Miner",
+    "url": "noobminer.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/noobminer.jpg"
+  },
+  {
+    "title": "Just Fall LOL",
+    "url": "justfallLOL.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/justfalllol.jpg"
+  },
+  {
+    "title": "Slope",
+    "url": "slope.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/slope.jpg"
+  },
+  {
+    "title": "Grow a Garden",
+    "url": "growagarden.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/growagarden.jpg"
+  },
+  {
+    "title": "Angry Birds Slingshot Frenzy",
+    "url": "angrybirdsslingshotfrenzy.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/angrybirds-slingshot-frenzy.jpg"
+  },
+  {
+    "title": "Apple Worm",
+    "url": "appleworm.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/appleworm.jpg"
+  },
+  {
+    "title": "Bad Time Sim",
+    "url": "badtimessim.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/badtimesim.jpg"
+  },
+  {
+    "title": "Block Blast",
+    "url": "blockblast.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/blockblast.jpg"
+  },
+  {
+    "title": "Bloxorz",
+    "url": "bloxorz.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/bloxorz.jpg"
+  },
+  {
+    "title": "Bob the Robber",
+    "url": "bobtherobber.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/bobtherobber.png"
+  },
+  {
+    "title": "Brawl Stars",
+    "url": "brawlstars.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/brawlstars.jpg"
+  },
+  {
+    "title": "Car Drawing",
+    "url": "cardrawing.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/cardrawing.jpg"
+  },
+  {
+    "title": "Dogecoin Miner",
+    "url": "dogecoinminer.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/dogecoinminer.jpg"
+  },
+  {
+    "title": "Good Boy Galaxy",
+    "url": "goodboygalaxy.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/goodboy-galaxy.jpg"
+  },
+  {
+    "title": "Donkey Kong",
+    "url": "donkeykong.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/donkey-kong.jpg"
+  },
+  {
+    "title": "Castlevania",
+    "url": "castlevania.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/castlevania.jpg"
+  },
+  {
+    "title": "Hollow Knight",
+    "url": "hollowknight.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/hollowknight.jpg"
+  },
+  {
+    "title": "Plants vs Zombies",
+    "url": "plantsvszombies.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/plantsvszombies.jpg"
+  },
+  {
+    "title": "Riddle School",
+    "url": "riddleschool.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/riddle-school.jpg"
+  },
+  {
+    "title": "Riddle School 2",
+    "url": "riddleschool2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/riddle-school2.jpg"
+  },
+  {
+    "title": "Riddle School 3",
+    "url": "riddleschool3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/riddle-school3.jpg"
+  },
+  {
+    "title": "Run 3",
+    "url": "run3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/run3.jpg"
+  },
+  {
+    "title": "Spacebar Clicker",
+    "url": "spacebarclicker.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/spacebarclicker.jpg"
+  },
+  {
+    "title": "Wheely",
+    "url": "wheely.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wheely.jpg"
+  },
+  {
+    "title": "Wheely 2",
+    "url": "wheely2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wheely2.jpg"
+  },
+  {
+    "title": "Wheely 3",
+    "url": "wheely3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wheely3.jpg"
+  },
+  {
+    "title": "Wheely 4",
+    "url": "wheely4.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wheely4.jpg"
+  },
+  {
+    "title": "Wheely 5",
+    "url": "wheely5.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wheely5.jpg"
+  },
+  {
+    "title": "Wheely 6",
+    "url": "wheely6.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wheely6.jpg"
+  },
+  {
+    "title": "Wheely 7",
+    "url": "wheely7.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wheely7.jpg"
+  },
+  {
+    "title": "Wheely 8",
+    "url": "wheely8.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wheely8.jpg"
+  },
+  {
+    "title": "FNF vs Imposter",
+    "url": "fnfvimpos.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/fnfvsimposter.jpg"
+  },
+  {
+    "title": "FNF Twiddlefinger",
+    "url": "fnftwiddlefinger.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/fnftwiddlefinger.jpg"
+  },
+  {
+    "title": "FNF Animation",
+    "url": "fnfanimation.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/fnfanimation.jpg"
+  },
+  {
+    "title": "Retro Bowl",
+    "url": "Retro Bowl.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/retrobowl.jpg"
+  },
+  {
+    "title": "Retro Bowl College",
+    "url": "Retrobowlcollege.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/retrobowl.jpg"
+  },
+  {
+    "title": "Supreme Duelist",
+    "url": "supremeduelist.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/supremeduelist.jpg"
+  },
+  {
+    "title": "4th And Goal",
+    "url": "4thandgoal.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/4thandgoal.jpg"
+  },
+  {
+    "title": "Football Bros",
+    "url": "https://cdn.gitdelivr.in/gh/electricxmaxx/mathassignments/main/footballbros.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/footballbros.jpg"
+  },
+  {
+    "title": "Minecraft 26.2 (DYLAN CLIENT)",
+    "url": "dylanclient-26.3-r2-music-jsdelivr.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/minecraft262logo.jpg"
+  },
+  {
+    "title": "Dino Run",
+    "url": "Dinorun.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/dino-run.jpg"
+  },
+  {
+    "title": "Duck Life 2",
+    "url": "Ducklife 2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/ducklife-2.jpg"
+  },
+  {
+    "title": "Duck Life",
+    "url": "Ducklife.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/ducklife.jpg"
+  },
+  {
+    "title": "Electric Man 2",
+    "url": "Electricman 2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/electric-man-2.jpg"
+  },
+  {
+    "title": "Get on Top",
+    "url": "Getontop.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/getontop.jpg"
+  },
+  {
+    "title": "Hextris",
+    "url": "Hextris.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/hextris.jpg"
+  },
+  {
+    "title": "Ice Climber",
+    "url": "Iceclimber.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/ice-climber.jpg"
+  },
+  {
+    "title": "Idle Dice",
+    "url": "Idledice.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/idledice.jpg"
+  },
+  {
+    "title": "Hobo 3",
+    "url": "Hobo 3 (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/hobo3.jpg"
+  },
+  {
+    "title": "Hobo 4",
+    "url": "Hobo 4 (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/hobo4.jpg"
+  },
+  {
+    "title": "Hobo 5",
+    "url": "Hobo 5 (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/hobo5.jpg"
+  },
+  {
+    "title": "Hobo 6",
+    "url": "Hobo 6 (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/hobo6.jpg"
+  },
+  {
+    "title": "Hobo 7",
+    "url": "Hobo 7 (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/hobo7.jpg"
+  },
+  {
+    "title": "High Speed",
+    "url": "High Speed.html",
+    "image": "https://ik.imagekit.io/doyourwork/images%20-%202026-11-05T180418.085.jpg"
+  },
+  {
+    "title": "Idle Breakout",
+    "url": "Idlebreakout.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/idlebreakout.jpg"
+  },
+  {
+    "title": "Kirby's Dream Land",
+    "url": "Kirbysdreamland.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/kirbys-dream-land.jpg"
+  },
+  {
+    "title": "Johnny Trigger",
+    "url": "Johnnytrigger.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/johnnytrigger.jpg"
+  },
+  {
+    "title": "Infinite Craft",
+    "url": "Infinitecraft.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/infinitecraft.jpg"
+  },
+  {
+    "title": "Huggy Wuggy Pixel",
+    "url": "Huggywuggypixel.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/huggywuggypixel.jpg"
+  },
+  {
+    "title": "Grand Theft Auto Advance",
+    "url": "Grandtheftautoadvance.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/gtaadvance.jpg"
+  },
+  {
+    "title": "Line Rider",
+    "url": "Linerider.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/line-rider.jpg"
+  },
+  {
+    "title": "Bloons TD 2",
+    "url": "Bloons TD 2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/Bloonstd2.jpg"
+  },
+  {
+    "title": "Bloons TD 4",
+    "url": "Bloons TD 4.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/bloonstd4.jpg"
+  },
+  {
+    "title": "Temple Run 2",
+    "url": "Temple Run 2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/templerun2.jpg"
+  },
+  {
+    "title": "Snow Bros",
+    "url": "Snowbros.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/snowbros.jpg"
+  },
+  {
+    "title": "Paper Mario Practice Hack",
+    "url": "Paper Mario Practice Hack.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/paper-mario-practicehack.jpg"
+  },
+  {
+    "title": "Kirby 64",
+    "url": "Kirby 64.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/kirby-64.jpg"
+  },
+  {
+    "title": "Dune Buggy",
+    "url": "Dunebuggy.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/dune-buggy.jpg"
+  },
+  {
+    "title": "Super Mario Kart",
+    "url": "Supermariokart.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/supermariokart.jpg"
+  },
+  {
+    "title": "Quantum Clicker",
+    "url": "Quantum Clicker.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/quantum-clicker.jpg"
+  },
+  {
+    "title": "Snowball.io",
+    "url": "Snowballio.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/snowballio.jpg"
+  },
+  {
+    "title": "Troll Face Quest 1",
+    "url": "Troll Face Quest 1.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 2",
+    "url": "Troll Face Quest 2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 3",
+    "url": "Troll Face Quest 3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 4",
+    "url": "Troll Face Quest 4.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 5",
+    "url": "Troll Face Quest 5.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 6",
+    "url": "Troll Face Quest 6.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 7",
+    "url": "Troll Face Quest 7.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 8",
+    "url": "Troll Face Quest 8.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 9",
+    "url": "Troll Face Quest 9.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 10",
+    "url": "Troll Face Quest 10.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 11",
+    "url": "Troll Face Quest 11.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 12",
+    "url": "Troll Face Quest 12.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Troll Face Quest 13",
+    "url": "Troll Face Quest 13.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/usethisforalltrollquests.png"
+  },
+  {
+    "title": "Climb for Brainrots",
+    "url": "Climbforbrainrots.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/climbforbrainrots.jpg"
+  },
+  {
+    "title": "Mom I'm Sleeping",
+    "url": "Momimsleeping.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/momimsleeping.jpg"
+  },
+  {
+    "title": "Tung Tung Tung Sahur Obby",
+    "url": "Tungtungtungsahurobby.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/tungtungsahurobby.jpg"
+  },
+  {
+    "title": "ULTRAKILL",
+    "url": "ULTRAKILL.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/ultrakill.jpg"
+  },
+  {
+    "title": "Minecraft Pocket Edition",
+    "url": "minecraftpe.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/minecraftpocketedition.jpg"
+  },
+  {
+    "title": "Undertale Icebound",
+    "url": "undertaleicebound.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/undertaleicebound.jpg"
+  },
+  {
+    "title": "Flappy Bird",
+    "url": "Flappy Bird.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/flappybird.jpg"
+  },
+  {
+    "title": "Five Nights at Jeffs",
+    "url": "Five Nights at Epstein's.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/fivenightsatjeffs.jpg"
+  },
+  {
+    "title": "Death Run 3D",
+    "url": "Death Run 3D.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/deathrun3d.jpg"
+  },
+  {
+    "title": "Blade Ball",
+    "url": "Blade Ball.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/bladeball.jpg"
+  },
+  {
+    "title": "Traffic Racer",
+    "url": "Traffic Racer.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/trafficracer.jpg"
+  },
+  {
+    "title": "Scratch 3.0 Editor",
+    "url": "scratchsinglefile.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/scratch30.jpg"
+  },
+  {
+    "title": "Sonic 3",
+    "url": "sonic3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/sonic3.jpg"
+  },
+  {
+    "title": "Paper Minecraft",
+    "url": "Paper Minecraft v11 (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/paperminecraft.jpg"
+  },
+  {
+    "title": "Aura RNG",
+    "url": "Aura RNG.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/aurarng.jpg"
+  },
+  {
+    "title": "Nightshade",
+    "url": "Nightshade.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/nightshade.jpg"
+  },
+  {
+    "title": "Neon Rider",
+    "url": "Neonrider.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/neonrider.jpg"
+  },
+  {
+    "title": "Neon Blaster",
+    "url": "Neonblaster.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/neonblaster.jpg"
+  },
+  {
+    "title": "MVP Baseball",
+    "url": "Mvpbaseball.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/mvpbaseball.jpg"
+  },
+  {
+    "title": "Mario Paint",
+    "url": "Mariopaint.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/mario-paint.jpg"
+  },
+  {
+    "title": "Madness Combat Defense",
+    "url": "Madnesscombatdefense.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/madness-combat-defense.jpg"
+  },
+  {
+    "title": "60 Seconds Burger Run",
+    "url": "60 Seconds Burger Run.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/60secburgerrun.jpg"
+  },
+  {
+    "title": "Achievement Unlocked 2",
+    "url": "Achievmentunlocked 2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/achievement-unlocked2.jpg"
+  },
+  {
+    "title": "Bloons",
+    "url": "Bloons.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/bloons.jpg"
+  },
+  {
+    "title": "Backyard Baseball",
+    "url": "Backyard Baseball.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/backyardbaseball.jpg"
+  },
+  {
+    "title": "Simpsons Arcade",
+    "url": "Simpsonsarcade.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/simpsonsarcade.jpg"
+  },
+  {
+    "title": "Short Life",
+    "url": "Shortlife.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/shortlife.jpg"
+  },
+  {
+    "title": "Sega Sonic the Hedgehog",
+    "url": "Sega Sonic The Hedgehog.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/segasonicthehedgehog.jpg"
+  },
+  {
+    "title": "Ragdoll Runners",
+    "url": "Ragdollrunners.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/ragdollrunners.jpg"
+  },
+  {
+    "title": "Ragdoll Soccer",
+    "url": "Ragdollsoccer.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/ragdollsoccer.jpg"
+  },
+  {
+    "title": "Ragdoll Achievement",
+    "url": "Ragdollachivement.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/ragdollachievment.jpg"
+  },
+  {
+    "title": "Raft Wars",
+    "url": "Raftwars.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/raft-wars.jpg"
+  },
+  {
+    "title": "CS:GO Clicker",
+    "url": "Csgoclicker.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/csgoclicker.jpg"
+  },
+  {
+    "title": "Crazy Climber",
+    "url": "Crazyclimber.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/crazy-climber.jpg"
+  },
+  {
+    "title": "Tunnel Rush",
+    "url": "cltunnelrushbetter.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/tunnelrush.jpg"
+  },
+  {
+    "title": "Pokemon Emerald",
+    "url": "Pokemon Emerald.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/pokemonemerald.jpg"
+  },
+  {
+    "title": "Bubble Shooter",
+    "url": "Bubbleshooter.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/bubbleshooter.jpg"
+  },
+  {
+    "title": "Block Craft Parkour",
+    "url": "Blockcraftparkour.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/block-craft-parkour.jpg"
+  },
+  {
+    "title": "Altered Beast",
+    "url": "Altered Beast.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/altered-beast.jpg"
+  },
+  {
+    "title": "Achievement Unlocked",
+    "url": "Achievmentunlocked.html",
+    "image": "https://ik.imagekit.io/doyourwork/images%20-%202026-11-06T182431.947.jpg"
+  },
+  {
+    "title": "Super Smash Bros",
+    "url": "Supersmashbros.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/supersmashbros.jpg"
+  },
+  {
+    "title": "Territory War",
+    "url": "Territory War.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/territory-war.jpg"
+  },
+  {
+    "title": "Swords and Souls",
+    "url": "Swordsandsouls.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/swordsandsouls.jpg"
+  },
+  {
+    "title": "Super Bomberman",
+    "url": "Superbomberman.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/superbomberman.jpg"
+  },
+  {
+    "title": "Super Car Rush",
+    "url": "Supercarrush.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/supercarrush.jpg"
+  },
+  {
+    "title": "Draw Climber",
+    "url": "Drawclimber.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/drawclimber.jpg"
+  },
+  {
+    "title": "Double Dribble",
+    "url": "Doubledribble.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/double-dribble.jpg"
+  },
+  {
+    "title": "Ragdoll Archers",
+    "url": "ragdollarchers.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/ragdollarchers.jpg"
+  },
+  {
+    "title": "Gladihoppers",
+    "url": "gladihoppers.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/gladihoppers.jpg"
+  },
+  {
+    "title": "Balatro",
+    "url": "balatro.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/balatro.jpg"
+  },
+  {
+    "title": "Lobotomy Corporation",
+    "url": "lobot.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/lobotomycorporation.jpg"
+  },
+  {
+    "title": "Geo Guessr (Vibecode Edition)",
+    "url": "geoguesseraislop.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/geoguessr.jpg"
+  },
+  {
+    "title": "Celeste",
+    "url": "Celeste PICO.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/celeste.jpg"
+  },
+  {
+    "title": "Ninja vs Evil Corp",
+    "url": "Ninja vs EvilCorp.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/ninjavsevilcorp.jpg"
+  },
+  {
+    "title": "Solar Smash",
+    "url": "solarsmash.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/solarsmash.jpg"
+  },
+  {
+    "title": "Pokemon Unbound",
+    "url": "pokeunbound.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/pokemonunbound.jpg"
+  },
+  {
+    "title": "1 Date 1 Danger",
+    "url": "1d1d.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/1datedanger.jpg"
+  },
+  {
+    "title": "Free Rudolph",
+    "url": "https://cdn.gitdelivr.in/gh/learningapi/mathassignments/main/freer.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/freerudolph.png"
+  },
+  {
+    "title": "Bad Parenting",
+    "url": "badparenting.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/badparenting.jpg"
+  },
+  {
+    "title": "Karlson",
+    "url": "karlson.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/karlson.jpg"
+  },
+  {
+    "title": "Granny Nightmare",
+    "url": "clgrannynightmare.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/grannynightmare.jpg"
+  },
+  {
+    "title": "Granny Creepy",
+    "url": "clgrannycreepy.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/grannycreepy.jpg"
+  },
+  {
+    "title": "Granny 2",
+    "url": "clgranny22.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/granny2.jpg"
+  },
+  {
+    "title": "Granny 3",
+    "url": "clgranny3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/granny3.jpg"
+  },
+  {
+    "title": "Appel",
+    "url": "appel.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/appel.jpg"
+  },
+  {
+    "title": "Academy Tale",
+    "url": "academytale.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/academy-tale.jpg"
+  },
+  {
+    "title": "A Dance of Fire and Ice",
+    "url": "adanceoffireandice.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/a-dance-of-fire-and-ice.jpg"
+  },
+  {
+    "title": "Animal Crossing",
+    "url": "animalcrossing.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/animal-crossing.jpg"
+  },
+  {
+    "title": "A Small World Cup",
+    "url": "asmallworldcup.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/asmall-world-cup.jpg"
+  },
+  {
+    "title": "Wordle Unlimited",
+    "url": "wordle.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/wordleunlimited.jpg"
+  },
+  {
+    "title": "GTA 3",
+    "url": "gta3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/gta3.jpg"
+  },
+  {
+    "title": "Totally Accurate Battle Simulator",
+    "url": "Totally Accurate Battle Simulator (TABS).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/totallyaccuratebattlesim.jpg"
+  },
+  {
+    "title": "Terraria",
+    "url": "Terraria (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/terraria.jpg"
+  },
+  {
+    "title": "Windows XP",
+    "url": "clwindowsxpfull fullscreen.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/windowsxp.jpg"
+  },
+  {
+    "title": "Escape Road",
+    "url": "escaperoad.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/escaperoad.jpg"
+  },
+  {
+    "title": "Draw a Perfect Circle",
+    "url": "perfectcircle.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/drawaperfectcircle.jpg"
+  },
+  {
+    "title": "Buckshot Roulette",
+    "url": "Buckshot_Roulette.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/buckshotroulete.jpg"
+  },
+  {
+    "title": "Stickman Hook",
+    "url": "Stickman Hook.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/stickmanhook.jpg"
+  },
+  {
+    "title": "Magic Tiles 3",
+    "url": "magictiles3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/magictiles3.jpg"
+  },
+  {
+    "title": "Baldi's Basics Classic Remastered",
+    "url": "Baldis_Basics_Classic_Remastered.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/baldisbasics.jpg"
+  },
+  {
+    "title": "Minecraft 26.2",
+    "url": "26mc.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/minecraft262logo.jpg"
+  },
+  {
+    "title": "Kindergarten 3",
+    "url": "Kindergarten 3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/kindergarten3.jpg"
+  },
+  {
+    "title": "Kindergarten 2",
+    "url": "Kindergarten 2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/kindergarten2logo.jpg"
+  },
+  {
+    "title": "Kindergarten",
+    "url": "Kindergarten.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/kindergarten1.jpg"
+  },
+  {
+    "title": "BitLife",
+    "url": "bitlife.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/bitlife.jpg"
+  },
+  {
+    "title": "Soundboard",
+    "url": "theoneandonlySOUNDBOARD.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/soundboard.jpg"
+  },
+  {
+    "title": "Krillion",
+    "url": "Deep-Dive-Community.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/krillion.jpg"
+  },
+  {
+    "title": "Ragdoll Hit",
+    "url": "ragdollhit.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/ragdoll%20hit.jpg"
+  },
+  {
+    "title": "Crazy Cattle 3D",
+    "url": "crazycattle3d.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/crazycattle3d.jpg"
+  },
+  {
+    "title": "Bow Masters",
+    "url": "2bowmaster.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/bowmasters.jpg"
+  },
+  {
+    "title": "Hill Climb Racer",
+    "url": "hillclimbracer.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/hillclimbracer.jpg"
+  },
+  {
+    "title": "Baldi's Basics",
+    "url": "baldisbasics.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik/baldisbasics.jpg"
+  },
+  {
+    "title": "State.io",
+    "url": "state-io.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/state-io.jpg"
+  },
+  {
+    "title": "Space Waves",
+    "url": "space-waves.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/space-waves.jpg"
+  },
+  {
+    "title": "War The Knights",
+    "url": "War The Knights.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/wartheknights.jpg"
+  },
+  {
+    "title": "Google Baseball",
+    "url": "google-baseball.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/googlebaseball.jpg"
+  },
+  {
+    "title": "Clash of Vikings",
+    "url": "clash-of-vikings.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/clash-of-vikings.jpg"
+  },
+  {
+    "title": "Unicycle Hero",
+    "url": "unicycle-hero.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/unicycle-hero.jpg"
+  },
+  {
+    "title": "Soflo Wheelie Life",
+    "url": "soflowheeliebike.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ik2/soflo-wheelielife.jpg"
+  },
+  {
+    "title": "Battle Draw",
+    "url": "battledraw.html",
+    "image": "https://ik.imagekit.io/4mathtutoringcdn/8954e3f7-93ea-49b8-b124-23eac1fc2115.png"
+  },
+  {
+    "title": "iOS 1",
+    "url": "ios1.html",
+    "image": "https://ik.imagekit.io/abifuqxqj/ios-logo.jpg"
+  },
+  {
+    "title": "Doodle Road",
+    "url": "doodle-road.html",
+    "image": "https://ik.imagekit.io/abifuqxqj/Screenshot%202026-12-12%20183007.png"
+  },
+  {
+    "title": "Time Shooter",
+    "url": "timeshoot1.html",
+    "image": "https://ik.imagekit.io/abifuqxqj/images%20-%202026-12-12T190313.320.jpg"
+  },
+  {
+    "title": "Time Shooter 3 SWAT",
+    "url": "timeshootswat3.html",
+    "image": "https://ik.imagekit.io/abifuqxqj/images%20-%202026-12-12T190721.004.jpg"
+  },
+  {
+    "title": "Doki Doki Literature Club!",
+    "url": "DDLC.html",
+    "image": "https://ik.imagekit.io/0xbchpdqyk/images%20-%202026-12-13T154143.286.jpg"
+  },
+  {
+    "title": "Time Shooter 2",
+    "url": "timeshoot2.html",
+    "image": "https://ik.imagekit.io/abifuqxqj/time-shooter-2_1x1-cover.avif"
+  },
+  {
+    "title": "FNAF UCN",
+    "url": "Five Nights at Freddy's_ Ultimate Custom Night.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/fnafucn.jpg"
+  },
+  {
+    "title": "Drive Mad New Version",
+    "url": "Drive Madupdated.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/newdrivemadd.jpg"
+  },
+  {
+    "title": "Save the Pets",
+    "url": "savethepets.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/savethepetslogo.jpg"
+  },
+  {
+    "title": "Wave Rider",
+    "url": "waverider.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/waverider.jpg"
+  },
+  {
+    "title": "People Playground",
+    "url": "peopleplayground.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/peopleplayground.jpg"
+  },
+  {
+    "title": "Amanda the Adventurer",
+    "url": "amandatheadventure.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/amandaadv.jpg"
+  },
+  {
+    "title": "Apes vs Helium",
+    "url": "apesvshelium.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/apesvhelium.jpg"
+  },
+  {
+    "title": "The Password Game",
+    "url": "nealfunpasswordgame.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/passwordnealfun.jpg"
+  },
+  {
+    "title": "Trivia Crack",
+    "url": "trivia-crack.html",
+    "image": "https://ik.imagekit.io/4mathtutoringcdn/images%20-%202026-12-10T202056.771.jpg"
+  },
+  {
+    "title": "FNF Doki Doki Takeover",
+    "url": "fnfdokidokitakeover.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/dokidokitakeover.jpg"
+  },
+  {
+    "title": "Frick Bears 3",
+    "url": "frickbears3.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/frickbears3.jpg"
+  },
+  {
+    "title": "Friday Night Funkin'",
+    "url": "fnf.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/fnf.jpg"
+  },
+  {
+    "title": "Geometry Dash WASM",
+    "url": "geodashwasm.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/geodashreal.png"
+  },
+  {
+    "title": "Hollow Knight Silksong",
+    "url": "hollowknightsilksong.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/silksong.jpg"
+  },
+  {
+    "title": "FIFA 10",
+    "url": "fifa10.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/fifa10.jpg"
+  },
+  {
+    "title": "FIFA 11",
+    "url": "fifa11.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/fifa11.png"
+  },
+  {
+    "title": "Gorilla Tag",
+    "url": "gorrillataaagggg.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/gorillatag.jpg"
+  },
+  {
+    "title": "Gunspin",
+    "url": "gunsping.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/gunspin.jpg"
+  },
+  {
+    "title": "Minecraft Story Mode",
+    "url": "minecraftstorymode.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/storymode.png"
+  },
+  {
+    "title": "Jelly Truck",
+    "url": "jellytruck.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/jellytruck.jpg"
+  },
+  {
+    "title": "Infiltrating the Airship",
+    "url": "infiltratingtheairship.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/airship.jpg"
+  },
+  {
+    "title": "OvO",
+    "url": "ovo.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/ovo.jpg"
+  },
+  {
+    "title": "Obby Keyboard Escape",
+    "url": "obbykeyboardescape.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/obbykeyboard.png"
+  },
+  {
+    "title": "Drive and Crash Sandbox",
+    "url": "Drive__Crash_Sandbox.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/driveandcrashsandbox.png"
+  },
+  {
+    "title": "Doki Doki Literature Club Plus",
+    "url": "dokidokiplus.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/dokidokiplus.jpg"
+  },
+  {
+    "title": "Gilla",
+    "url": "gillaport.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/gilla.jpg",
+    "added": "2026-12-25"
+  },
+  {
+    "title": "Granny Forsaken",
+    "url": "grannyforsakenport.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/grannyforsaken.jpg",
+    "added": "2026-12-25"
+  },
+  {
+    "title": "Stealing the Diamond",
+    "url": "stealingthediamond.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/diamonds.jpg"
+  },
+  {
+    "title": "FNF Vs. Sonic.EXE",
+    "url": "FNF Vs. Sonic.EXE 3.0_4.0 (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/fnfsoniceexe.png",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Friday Night Funkin\u2019 Wednesday's Infidelity",
+    "url": "Friday Night Funkin\u2019 Wednesday's Infidelity (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/wednesdaysinfidenelity.png",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Angry Birds",
+    "url": "angrybirds.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/angrybirds.jpg",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Bendy and the Ink Machine",
+    "url": "BendyandtheInkMachine.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/bendyandtheinkmachine.jpg",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Pixel Gun Survival",
+    "url": "Pixel Gun Survival (2).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/pixelgunsurvival.jpg",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Sonic.EXE",
+    "url": "Sonic.EXE (1).html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/sonicexe.jpg",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Need for Speed: Most Wanted",
+    "url": "needforspeedmostwanted.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/needforspeedmostwanted.png",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Need for Speed 2",
+    "url": "needforspeed2.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/needforspeed2.png",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Nazi Zombies Portable",
+    "url": "nazizombiesportable.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/nazizombiesportable.jpg",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Poly Track",
+    "url": "Poly Track - fixed.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/polytrack.jpg",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Plinko",
+    "url": "Plinko - fixed.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/plinko.jpg",
+    "added": "2026-12-26"
+  },
+  {
+    "title": "Pixel Gun 3D",
+    "url": "pixelgun3d.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/pixxelgun3d.jpg",
+    "added": "2026-12-27"
+  },
+  {
+    "title": "Hurricane Outbreak",
+    "url": "Hurricane Outbreak.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/hurricaneoutbreak.jpg",
+    "added": "2026-12-27"
+  },
+  {
+    "title": "Raft",
+    "url": "raftport.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/Raft.jpg",
+    "added": "2026-12-27"
+  },
+  {
+    "title": "Talking Ben",
+    "url": "talkingbendoggo.html",
+    "image": "https://cdn.jsdelivr.net/gh/canvas-cdn-source/mathassignments@main/images/talkingben.jpg",
+    "added": "2026-12-28"
+  }
+]
