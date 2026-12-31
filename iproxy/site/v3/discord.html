@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>V3 proxy</title>
+    <style>
+      html,
+      body,
+      iframe {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: 0;
+        display: block;
+      }
+    </style>
+    <script src="/v3/scram/scramjet.js"></script>
+    <script src="/v3/controller/controller.api.js"></script>
+    <script src="/libcurl/index.js"></script>
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <iframe id="site" title="Proxied page"></iframe>
+    <script>
+      "use strict";
+
+      const { Controller, ManagedPlugin, config } = window.$scramjetController;
+      config.prefix = "/v3/~/sj/";
+      config.scramjetPath = "/v3/scram/scramjet.js";
+      config.wasmPath = "/v3/scram/scramjet.wasm";
+      config.injectPath = "/v3/controller/controller.inject.js";
+
+      function report(message) {
+        parent.postMessage(
+          { type: "iproxy-v3-error", message },
+          location.origin,
+        );
+      }
+
+      const wispUrl =
+        window.IPROXY_WISP_URL ||
+        (location.protocol === "https:" ? "wss" : "ws") +
+        "://" + location.host + "/wisp/";
+      const selectedTransport = () => {
+        try {
+          return JSON.parse(localStorage.getItem("iproxy.transport")) === "epoxy"
+            ? "epoxy"
+            : "libcurl";
+        } catch {
+          return "libcurl";
+        }
+      };
+
+      async function createTransport(name) {
+        let transport;
+        if (name !== "epoxy") {
+          transport = new window.LibcurlTransport.LibcurlClient({ wisp: wispUrl });
+        } else {
+          await loadEpoxyTransport();
+          transport = new window.EpoxyTransport.default({ wisp: wispUrl });
+        }
+        await transport.init();
+        return transport;
+      }
+
+      let epoxyScriptPromise = null;
+      function loadEpoxyTransport() {
+        if (window.EpoxyTransport) return Promise.resolve();
+        if (!epoxyScriptPromise) {
+          epoxyScriptPromise = new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = "/epoxy/index.js";
+            script.onload = resolve;
+            script.onerror = () => {
+              epoxyScriptPromise = null;
+              reject(new Error("Failed to load Epoxy transport."));
+            };
+            document.head.appendChild(script);
+          });
+        }
+        return epoxyScriptPromise;
+      }
+
+      function waitForActivation(worker) {
+        return new Promise((resolve, reject) => {
+          const onStateChange = () => {
+            if (worker.state === "activated") {
+              worker.removeEventListener("statechange", onStateChange);
+              resolve();
+            } else if (worker.state === "redundant") {
+              worker.removeEventListener("statechange", onStateChange);
+              reject(new Error("The V3 service worker failed to activate."));
+            }
+          };
+          worker.addEventListener("statechange", onStateChange);
+          onStateChange();
+        });
+      }
+
+      async function registerV3ServiceWorker() {
+        const registration = await navigator.serviceWorker.register(
+          "/v3/sw.js",
+          {
+            scope: "/v3/",
+            type: "classic",
+            updateViaCache: "none",
+          },
+        );
+        const worker =
+          registration.installing ||
+          registration.waiting ||
+          registration.active;
+        if (!worker) throw new Error("The V3 service worker did not install.");
+        if (worker.state !== "activated") await waitForActivation(worker);
+        const active = registration.active;
+        if (!active)
+          throw new Error("The V3 service worker did not become active.");
+        return active;
+      }
+
+      const isYouTubeHost = (hostname) =>
+        hostname === "youtube.com" ||
+        hostname.endsWith(".youtube.com") ||
+        hostname === "youtube-nocookie.com" ||
+        hostname.endsWith(".youtube-nocookie.com");
+
+      class UrlWatcherPlugin extends ManagedPlugin {
+        constructor() {
+          super("iproxy-v3-url-watcher", []);
+        }
+        install(frame) {
+          this.tap(frame.hooks.init.post, (context) => {
+            if (!context.isTopLevel) return;
+            const notify = () =>
+              parent.postMessage(
+                {
+                  type: "iproxy-v3-url",
+                  url: context.client.url.href,
+                  title: context.window.document.title,
+                },
+                location.origin,
+              );
+            notify();
+            this.tap(
+              context.client.hooks.lifecycle.navigate,
+              (_context, props) =>
+                parent.postMessage(
+                  {
+                    type: "iproxy-v3-url",
+                    url: props.url,
+                    title: context.window.document.title,
+                  },
+                  location.origin,
+                ),
+            );
+            context.window.addEventListener("hashchange", notify, {
+              capture: true,
+            });
+          });
+        }
+      }
+
+      class SkipViewTransitionsPlugin extends ManagedPlugin {
+        constructor() {
+          super("skip-view-transitions", []);
+        }
+        install(frame) {
+          this.tap(frame.hooks.init.post, (context) => {
+            if (!isYouTubeHost(new URL(context.client.url.href).hostname))
+              return;
+            context.client.Proxy("Document.prototype.startViewTransition", {
+              apply(ctx) {
+                ctx.call()?.skipTransition();
+              },
+            });
+          });
+        }
+      }
+
+      async function start() {
+        let transportName = selectedTransport();
+        const [serviceworker, transport] = await Promise.all([
+          registerV3ServiceWorker(),
+          createTransport(transportName),
+        ]);
+        const controller = new Controller({ serviceworker, transport });
+        await controller.wait();
+        const frame = controller.createFrame(document.getElementById("site"), {
+          plugins: [new UrlWatcherPlugin(), new SkipViewTransitionsPlugin()],
+        });
+        parent.postMessage({ type: "iproxy-v3-ready" }, location.origin);
+
+        window.addEventListener("message", async (event) => {
+          if (event.source !== parent || event.origin !== location.origin)
+            return;
+          try {
+            if (
+              event.data?.type === "iproxy-v3-navigate" &&
+              typeof event.data.url === "string"
+            ) {
+              await frame.go(event.data.url);
+            } else if (event.data?.type === "iproxy-v3-set-transport") {
+              const nextTransport = event.data.name === "epoxy" ? "epoxy" : "libcurl";
+              if (nextTransport !== transportName) {
+                controller.setTransport(await createTransport(nextTransport));
+                transportName = nextTransport;
+              }
+            } else if (event.data?.type === "iproxy-v3-back") {
+              frame.back();
+            } else if (event.data?.type === "iproxy-v3-forward") {
+              frame.forward();
+            } else if (
+              event.data?.type === "iproxy-v3-refresh" &&
+              typeof event.data.url === "string"
+            ) {
+              await frame.go(event.data.url);
+            }
+          } catch (error) {
+            report(String(error));
+          }
+        });
+      }
+
+      start().catch((error) => report(String(error)));
+    </script>
+  </body>
+</html>

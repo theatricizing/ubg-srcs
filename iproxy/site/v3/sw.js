@@ -1,0 +1,7 @@
+importScripts("/v3/controller/controller.sw.js");
+
+addEventListener("fetch", (event) => {
+  if ($scramjetController.shouldRoute(event)) {
+    event.respondWith($scramjetController.route(event));
+  }
+});

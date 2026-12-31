@@ -1,0 +1,19 @@
+"use strict";
+
+importScripts("/uv/uv.bundle.js", "/uv/uv.config.js", "/uv/uv.sw.js");
+
+const ultraviolet = new UVServiceWorker();
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("fetch", (event) => {
+  if (ultraviolet.route(event)) {
+    event.respondWith(ultraviolet.fetch(event));
+  }
+});

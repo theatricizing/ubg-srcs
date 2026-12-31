@@ -1,0 +1,164 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body,
+      iframe {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        border: 0;
+        display: block;
+      }
+    </style>
+    <script src="/baremux/index.js"></script>
+    <script src="/uv/uv.bundle.js"></script>
+    <script src="/uv/uv.config.js"></script>
+    <script src="/config.js"></script>
+  </head>
+  <body>
+    <iframe id="site" title="Ultraviolet proxied page"></iframe>
+    <script>
+      "use strict";
+      const connection = new BareMux.BareMuxConnection("/baremux/worker.js");
+      const wispUrl =
+        window.IPROXY_WISP_URL ||
+        (location.protocol === "https:" ? "wss" : "ws") +
+        "://" +
+        location.host +
+        "/wisp/";
+      const readTransportName = () => {
+        try {
+          return JSON.parse(localStorage.getItem("iproxy.transport")) ===
+            "epoxy"
+            ? "epoxy"
+            : "libcurl";
+        } catch {
+          return "libcurl";
+        }
+      };
+      let requestedTransport = readTransportName();
+      let activeTransport = null;
+      let transportChanges = Promise.resolve();
+
+      async function registerUltraviolet() {
+        await navigator.serviceWorker.register("/uv/sw.js", {
+          scope: "/uv/",
+          type: "classic",
+          updateViaCache: "none",
+        });
+        await navigator.serviceWorker.ready;
+        if (!navigator.serviceWorker.controller) {
+          await new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => {
+              navigator.serviceWorker.removeEventListener(
+                "controllerchange",
+                onControllerChange,
+              );
+              reject(
+                new Error("Ultraviolet service worker did not take control."),
+              );
+            }, 10000);
+            const onControllerChange = () => {
+              if (!navigator.serviceWorker.controller) return;
+              clearTimeout(timeout);
+              navigator.serviceWorker.removeEventListener(
+                "controllerchange",
+                onControllerChange,
+              );
+              resolve();
+            };
+            navigator.serviceWorker.addEventListener(
+              "controllerchange",
+              onControllerChange,
+            );
+            onControllerChange();
+          });
+        }
+      }
+
+      function setTransport(name) {
+        requestedTransport = name === "epoxy" ? "epoxy" : "libcurl";
+        transportChanges = transportChanges
+          .catch(() => {})
+          .then(async () => {
+            while (activeTransport !== requestedTransport) {
+              const nextTransport = requestedTransport;
+              await connection.setTransport("/uv-transport.js", [
+                {
+                  name: nextTransport,
+                  wisp: wispUrl,
+                },
+              ]);
+              activeTransport = nextTransport;
+            }
+          });
+        return transportChanges;
+      }
+
+      async function start() {
+        await Promise.all([
+          registerUltraviolet(),
+          setTransport(requestedTransport),
+        ]);
+        parent.postMessage({ type: "iproxy-uv-ready" }, location.origin);
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.origin !== location.origin) return;
+        if (event.data?.type === "iproxy-uv-set-transport") {
+          void setTransport(event.data.name)
+            .then(() => {
+              parent.postMessage(
+                { type: "iproxy-uv-transport-ready" },
+                location.origin,
+              );
+            })
+            .catch((error) =>
+              parent.postMessage(
+                {
+                  type: "iproxy-uv-transport-error",
+                  message: error.message,
+                },
+                location.origin,
+              ),
+            );
+          return;
+        }
+        if (event.data?.type !== "iproxy-uv-navigate") return;
+        document.getElementById("site").src =
+          __uv$config.prefix + __uv$config.encodeUrl(event.data.url);
+      });
+
+      document.getElementById("site").addEventListener("load", () => {
+        try {
+          const site = document.getElementById("site");
+          const url = site.contentWindow.location.href;
+          const marker = new URL(location.origin + __uv$config.prefix).pathname;
+          if (!url.startsWith(location.origin + marker)) return;
+          const encoded = new URL(url).pathname.slice(marker.length);
+          parent.postMessage(
+            {
+              type: "iproxy-uv-url",
+              url: __uv$config.decodeUrl(encoded),
+              title: site.contentDocument.title,
+            },
+            location.origin,
+          );
+        } catch {}
+      });
+
+      start().catch((error) =>
+        parent.postMessage(
+          {
+            type: "iproxy-uv-error",
+            message: error.message,
+          },
+          location.origin,
+        ),
+      );
+    </script>
+  </body>
+</html>

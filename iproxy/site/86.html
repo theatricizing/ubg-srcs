@@ -1,0 +1,2586 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iProxy</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0a0a;
+        --ink: #f5f5f5;
+        --muted: #888;
+        --line: rgba(255, 255, 255, 0.12);
+        --hover: rgba(255, 255, 255, 0.06);
+        --accent: #fff;
+        --surface: rgba(20, 20, 20, 0.72);
+        --surface-strong: rgba(30, 30, 30, 0.88);
+        --field: rgba(255, 255, 255, 0.06);
+        --shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      }
+      * {
+        box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: #ffffff #000000;
+      }
+      *::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      *::-webkit-scrollbar-track {
+        border-radius: 999px;
+        background: #000000;
+      }
+      *::-webkit-scrollbar-thumb {
+        min-height: 28px;
+        border: 2px solid #000000;
+        border-radius: 999px;
+        background: #000000;
+        background-clip: padding-box;
+      }
+      *::-webkit-scrollbar-thumb:hover {
+        background: #000000;
+        background-clip: padding-box;
+      }
+      *::-webkit-scrollbar-corner {
+        background: #1a1a1a;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        font:
+          15px/1.45 Inter,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        font-weight: 400;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      .tile:focus-visible {
+        outline: 1.5px solid #fff;
+        outline-offset: 2px;
+      }
+      /* Background layer */
+      .bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: #0a0a0a center / cover no-repeat;
+        transition: background 0.4s ease;
+      }
+      .bg::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+      }
+      /* Tabs */
+      .tabs {
+        display: flex;
+        align-items: flex-end;
+        gap: 2px;
+        padding: 8px 12px 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        overflow-x: auto;
+      }
+      .tab {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 1 180px;
+        min-width: 100px;
+        height: 34px;
+        padding: 0 6px 0 12px;
+        border-radius: 8px 8px 0 0;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .tab:hover {
+        background: var(--hover);
+        color: var(--ink);
+      }
+      .tab.on {
+        background: var(--surface-strong);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-bottom: 0;
+      }
+      .tab .favicon {
+        width: 15px;
+        height: 15px;
+        flex: none;
+        border-radius: 3px;
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 1px;
+      }
+      .tab .t {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tab .c {
+        border: 0;
+        background: transparent;
+        border-radius: 50%;
+        width: 18px;
+        height: 18px;
+        line-height: 1;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .tab .c:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: var(--ink);
+      }
+      .newtab {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        margin: 0 0 3px 4px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        font-size: 18px;
+        color: var(--muted);
+      }
+      .newtab:hover {
+        background: var(--hover);
+        color: var(--ink);
+      }
+      /* Top bar */
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      .nav-btns {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+      }
+      .nav-btns .icon-btn {
+        width: 34px;
+        height: 34px;
+      }
+      .nav-btns .icon-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .nav-btns #btnHome {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nav-btns #btnHome svg {
+        width: 26px;
+        height: 26px;
+        display: block;
+        flex: none;
+      }
+      .nav-btns #btnReload svg {
+        transform: scaleX(-1);
+      }
+      .top form {
+        flex: 1;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .box {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--field);
+        padding: 0 14px;
+        height: 36px;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+      }
+      .box:hover,
+      .box:focus-within {
+        border-color: rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.09);
+      }
+      .box input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+      }
+      .box input::placeholder {
+        color: var(--muted);
+      }
+      .box svg {
+        flex: none;
+        fill: var(--muted);
+        width: 16px;
+        height: 16px;
+      }
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: var(--field);
+        font-size: 15px;
+        display: grid;
+        place-items: center;
+        transition:
+          background 0.15s,
+          border-color 0.15s,
+          color 0.15s;
+        color: var(--muted);
+      }
+      .icon-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.25);
+        color: #fff;
+      }
+      .icon-btn:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .nav-btns .icon-btn:disabled {
+        opacity: 1;
+      }
+      .icon-btn.on {
+        color: #f5c518;
+        border-color: rgba(245, 197, 24, 0.45);
+        background: rgba(245, 197, 24, 0.08);
+      }
+      .icon-btn.on:hover:not(:disabled) {
+        color: #ffd54a;
+        background: rgba(245, 197, 24, 0.14);
+      }
+      .icon-btn .bookmark-icon {
+        display: block;
+      }
+      .icon-btn.on .bookmark-outline {
+        display: none;
+      }
+      .icon-btn.on .bookmark-fill {
+        display: block !important;
+      }
+      .icon-btn:not(.on) .bookmark-fill {
+        display: none !important;
+      }
+      .icon-btn:not(.on) .bookmark-outline {
+        display: block;
+      }
+      /* Bookmarks */
+      .marks {
+        display: none;
+        gap: 6px;
+        padding: 6px 16px;
+        overflow-x: auto;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      .marks.has {
+        display: flex;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex: none;
+        padding: 3px 4px 3px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--field);
+      }
+      .chip button {
+        border: 0;
+        background: transparent;
+        padding: 0 4px;
+        font-size: 12px;
+      }
+      .chip .bookmark-open {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        max-width: 220px;
+        min-height: 24px;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .chip .favicon {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        border-radius: 4px;
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 1px;
+      }
+      .chip .bookmark-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .chip .x {
+        color: var(--muted);
+      }
+      .chip .x:hover {
+        color: var(--ink);
+      }
+      /* Home / new-tab page */
+      .home {
+        flex: 1;
+        overflow: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px 10vh;
+      }
+      .home .logo {
+        font-family: "Great Vibes", cursive;
+        font-size: clamp(52px, 13vw, 96px);
+        font-weight: 600;
+        margin: 0 0 36px;
+        letter-spacing: 1px;
+        color: #ffffff;
+        text-shadow: 0 2px 24px rgba(0, 0, 0, 0.6);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 10px;
+      }
+      .home .logo span {
+        color: #ffffff;
+        opacity: 1;
+      }
+      .home form {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      .box.big {
+        max-width: 640px;
+        height: 56px;
+        padding: 0 20px;
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.18);
+        box-shadow: var(--shadow);
+      }
+      .box.big:focus-within {
+        border-color: rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .box.big:hover {
+        border-color: rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.07);
+      }
+      .box.big input {
+        font-size: 16px;
+      }
+      .box.big > svg {
+        display: none;
+      }
+      /* Search engine dropdown */
+      .engine {
+        position: relative;
+        flex: none;
+        margin-left: -6px;
+      }
+      .eng-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.07);
+        font-size: 13px;
+        font-weight: 500;
+        transition: background 0.15s;
+      }
+      .eng-btn:hover,
+      .eng-btn[aria-expanded="true"] {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      .eng-btn img,
+      .eng-menu img {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 1px;
+      }
+      .eng-btn .chev {
+        width: 12px;
+        height: 12px;
+        fill: var(--muted);
+      }
+      .eng-menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: -4px;
+        min-width: 210px;
+        max-height: min(60vh, 360px);
+        overflow-y: auto;
+        margin: 0;
+        padding: 6px;
+        list-style: none;
+        z-index: 40;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: linear-gradient(
+          155deg,
+          rgba(32, 32, 32, 0.98),
+          rgba(15, 15, 15, 0.97)
+        );
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        box-shadow:
+          0 16px 48px rgba(0, 0, 0, 0.5),
+          inset 0 1px rgba(255, 255, 255, 0.07);
+        transform-origin: top left;
+      }
+      .eng-menu[hidden] {
+        display: none;
+      }
+      .eng-menu:not([hidden]) {
+        animation: dropdown-in 0.16s ease-out;
+      }
+      .eng-menu button {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        padding: 9px 12px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--ink);
+        text-align: left;
+        font-size: 13px;
+        font-weight: 500;
+        transition:
+          background 0.16s ease,
+          transform 0.16s ease;
+      }
+      .eng-menu button:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateX(2px);
+      }
+      .eng-menu button:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.72);
+        outline-offset: -2px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .eng-menu button[aria-checked="true"] {
+        background: rgba(255, 255, 255, 0.1);
+        font-weight: 600;
+      }
+      .eng-menu button[aria-checked="true"]::after {
+        content: "✓";
+        margin-left: auto;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 12px;
+      }
+      @keyframes dropdown-in {
+        from {
+          opacity: 0;
+          transform: translateY(-4px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      /* Shortcut tiles */
+      .tiles {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        max-width: 640px;
+        margin-top: 40px;
+      }
+      .tile {
+        position: relative;
+        width: 72px;
+        padding: 8px 4px 6px;
+        text-align: center;
+        border-radius: 14px;
+        background: transparent;
+        border: 1px solid transparent;
+        transition:
+          transform 0.15s,
+          background 0.15s,
+          border-color 0.15s;
+        cursor: grab;
+        user-select: none;
+      }
+      .tile:hover,
+      .tile:focus-visible {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.12);
+        transform: translateY(-2px);
+      }
+      .tile:hover .ico,
+      .tile:focus-visible .ico {
+        transform: scale(1.06);
+      }
+      .tile.dragging {
+        opacity: 0.45;
+        cursor: grabbing;
+        transform: scale(0.96);
+      }
+      .tile.drag-over {
+        border-color: #fff;
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .tile .ico {
+        width: 36px;
+        height: 36px;
+        margin: 0 auto 6px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 600;
+        font-size: 15px;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--ink);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        transition: transform 0.15s;
+      }
+      .tile .ico.logo {
+        background: rgba(255, 255, 255, 0.92);
+      }
+      .tile .ico img {
+        width: 19px;
+        height: 19px;
+        object-fit: contain;
+        border-radius: 4px;
+      }
+      .tile .name {
+        font-size: 11px;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tile .actions {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        display: none;
+        gap: 2px;
+      }
+      .tile:hover .actions,
+      .tile:focus-within .actions {
+        display: flex;
+      }
+      .tile .actions button {
+        width: 22px;
+        height: 22px;
+        border: 0;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, 0.5);
+        color: var(--muted);
+        font-size: 11px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      .tile .actions button:hover {
+        background: rgba(0, 0, 0, 0.75);
+        color: #fff;
+      }
+      .tile.add-tile {
+        border-style: dashed;
+        border-color: rgba(255, 255, 255, 0.2);
+        background: transparent;
+        cursor: pointer;
+      }
+      .tile.add-tile:hover {
+        border-color: rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .tile.add-tile .ico {
+        background: transparent;
+        border: 1px dashed rgba(255, 255, 255, 0.25);
+        box-shadow: none;
+        color: var(--muted);
+        font-size: 18px;
+      }
+      /* Pencil / customize */
+      .pen {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 60;
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: var(--surface-strong);
+        color: var(--ink);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        transition:
+          transform 0.15s,
+          background 0.15s;
+      }
+      .pen:hover,
+      .pen[aria-expanded="true"] {
+        transform: scale(1.06);
+        background: rgba(40, 40, 40, 0.95);
+      }
+      body.page .pen {
+        display: none;
+      }
+      .pop {
+        position: fixed;
+        bottom: 80px;
+        right: 20px;
+        width: 280px;
+        z-index: 60;
+        padding: 18px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: rgba(16, 16, 16, 0.96);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+      }
+      .pop[hidden] {
+        display: none;
+      }
+      .pop h3 {
+        margin: 0 0 10px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+      .pop h3:not(:first-child) {
+        margin-top: 16px;
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .sw {
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        padding: 0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      }
+      .sw[aria-pressed="true"] {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+      .sw.def {
+        background: url("/sand-background.jpg") center / cover;
+      }
+      .pop .row2 {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        align-items: center;
+      }
+      .pop .btn {
+        flex: 1;
+        padding: 9px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--field);
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+      }
+      .pop .btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .pop input[type="color"] {
+        width: 40px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: transparent;
+        cursor: pointer;
+      }
+      .pop select {
+        appearance: none;
+        -webkit-appearance: none;
+        color-scheme: dark;
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 38px 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background-color: rgba(255, 255, 255, 0.055);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b5b5b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 13px center;
+        background-size: 15px;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+        transition:
+          background-color 0.16s ease,
+          border-color 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+      .pop select:hover {
+        background-color: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+      .pop select:focus-visible {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.48);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+      }
+      .pop select option {
+        background: #191919;
+        color: #f5f5f5;
+      }
+      .custom-select {
+        position: relative;
+        width: 100%;
+      }
+      .custom-select-trigger {
+        width: 100%;
+        min-height: 42px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.055);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+        transition:
+          background 0.16s ease,
+          border-color 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+      .custom-select-trigger::after {
+        content: "";
+        flex: none;
+        width: 8px;
+        height: 8px;
+        margin: -4px 2px 0 auto;
+        border-right: 1.5px solid #b5b5b5;
+        border-bottom: 1.5px solid #b5b5b5;
+        transform: rotate(45deg);
+        transition:
+          transform 0.16s ease,
+          margin 0.16s ease;
+      }
+      .custom-select[aria-expanded="true"] .custom-select-trigger::after {
+        margin-top: 4px;
+        transform: rotate(225deg);
+      }
+      .custom-select-trigger:hover,
+      .custom-select[aria-expanded="true"] .custom-select-trigger {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+      .custom-select-trigger:focus-visible {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.48);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+      }
+      .custom-select-menu {
+        position: absolute;
+        top: calc(100% + 7px);
+        left: 0;
+        right: 0;
+        z-index: 90;
+        max-height: 220px;
+        overflow-y: auto;
+        padding: 5px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: linear-gradient(
+          155deg,
+          rgba(32, 32, 32, 0.99),
+          rgba(15, 15, 15, 0.99)
+        );
+        box-shadow:
+          0 14px 36px rgba(0, 0, 0, 0.52),
+          inset 0 1px rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+      }
+      .custom-select-menu[hidden] {
+        display: none;
+      }
+      .custom-select-menu:not([hidden]) {
+        animation: dropdown-in 0.14s ease-out;
+      }
+      #trSel .custom-select-menu {
+        top: auto;
+        bottom: calc(100% + 7px);
+        transform-origin: bottom left;
+      }
+      #trSel .custom-select-menu:not([hidden]) {
+        animation-name: dropdown-up;
+      }
+      @keyframes dropdown-up {
+        from {
+          opacity: 0;
+          transform: translateY(4px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .custom-select-option {
+        width: 100%;
+        min-height: 38px;
+        padding: 8px 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.14s ease;
+      }
+      .custom-select-option:hover,
+      .custom-select-option:focus-visible,
+      .custom-select-option[aria-selected="true"] {
+        background: rgba(255, 255, 255, 0.09);
+      }
+      .custom-select-option:focus-visible {
+        outline: 1px solid rgba(255, 255, 255, 0.48);
+      }
+      .custom-select-option::after {
+        content: "";
+        width: 6px;
+        height: 10px;
+        margin-left: auto;
+        border-right: 1.5px solid transparent;
+        border-bottom: 1.5px solid transparent;
+        transform: rotate(45deg);
+      }
+      .custom-select-option[aria-selected="true"]::after {
+        border-color: rgba(255, 255, 255, 0.85);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .eng-menu:not([hidden]),
+        .custom-select-menu:not([hidden]) {
+          animation: none;
+        }
+        .eng-menu button,
+        .pop select,
+        .custom-select-trigger,
+        .custom-select-trigger::after,
+        .custom-select-option {
+          transition: none;
+        }
+      }
+      .pop .hint {
+        margin: 8px 0 0;
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .pop .msg {
+        margin: 8px 0 0;
+        font-size: 12px;
+        color: #aaa;
+        min-height: 1em;
+      }
+      /* Frames */
+      #frames {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+      }
+      iframe {
+        display: none;
+        flex: 1;
+        width: 100%;
+        border: 0;
+        background: #111;
+      }
+      iframe.on {
+        display: block;
+      }
+      body.page .home {
+        display: none;
+      }
+      body:not(.page) #frames {
+        display: none;
+      }
+      /* Dialogs */
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 0;
+        color: var(--ink);
+        background: rgba(18, 18, 18, 0.97);
+        box-shadow: var(--shadow);
+        width: min(92vw, 360px);
+      }
+      dialog::backdrop {
+        background: rgba(0, 0, 0, 0.6);
+      }
+      dialog h2 {
+        margin: 0;
+        padding: 16px 20px 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      dialog form {
+        padding: 12px 20px 20px;
+      }
+      dialog label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+        margin-top: 12px;
+      }
+      dialog input {
+        width: 100%;
+        margin-top: 5px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--field);
+        color: var(--ink);
+        font: inherit;
+      }
+      dialog input:focus {
+        border-color: rgba(255, 255, 255, 0.35);
+      }
+      dialog .row {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 20px;
+      }
+      dialog .row button {
+        padding: 8px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--field);
+        font-weight: 500;
+      }
+      dialog .row .primary {
+        background: #fff;
+        color: #000;
+        border-color: #fff;
+        font-weight: 600;
+      }
+      dialog .row .primary:hover {
+        background: #e8e8e8;
+      }
+      dialog .row button:hover:not(.primary) {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      @media (max-width: 600px) {
+        .box.big {
+          height: 50px;
+        }
+        .eng-btn .nm {
+          display: none;
+        }
+        .pop {
+          right: 10px;
+          left: 10px;
+          width: auto;
+          bottom: 76px;
+        }
+        .pen {
+          right: 14px;
+          bottom: 14px;
+        }
+        .tile {
+          width: 64px;
+        }
+      }
+    </style>
+    <script src="/scram/scramjet.js"></script>
+    <script src="/controller/controller.api.js"></script>
+    <script src="/config.js"></script>
+    <script src="/register-sw.js"></script>
+  </head>
+  <body>
+    <div class="bg" id="bg" aria-hidden="true"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Tabs"></div>
+    <header class="top">
+      <div class="nav-btns" role="toolbar" aria-label="Navigation">
+        <button
+          type="button"
+          class="icon-btn"
+          id="btnBack"
+          title="Back (Alt+←)"
+          aria-label="Back"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5" />
+            <path d="m11 6-6 6 6 6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="btnFwd"
+          title="Forward (Alt+→)"
+          aria-label="Forward"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="btnReload"
+          title="Reload (Alt+R)"
+          aria-label="Reload"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4.6 15A8 8 0 1 0 5 8.3L3 10" />
+            <path d="M3 5.5V10h4.5" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="icon-btn"
+          id="btnHome"
+          title="Home (Alt+H)"
+          aria-label="Home"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5.5 10 12 4.5 18.5 10" />
+            <path d="M5.5 10V20H18.5V10" />
+            <path d="M9.5 20V15.5A2.5 2.5 0 0 1 12 13A2.5 2.5 0 0 1 14.5 15.5V20" />
+          </svg>
+        </button>
+      </div>
+      <form class="search" autocomplete="off">
+        <label class="box small">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+            />
+          </svg>
+          <input
+            type="text"
+            name="q"
+            placeholder="Search or enter a web address"
+            aria-label="Search or enter a web address"
+            spellcheck="false"
+          />
+        </label>
+        <button
+          type="button"
+          class="icon-btn"
+          id="star"
+          title="Bookmark this page (Alt+B)"
+          aria-label="Bookmark this page"
+          disabled
+        >
+          <svg
+            class="bookmark-icon"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            aria-hidden="true"
+          >
+            <path
+              class="bookmark-outline"
+              d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.8L6 21V4.75Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              class="bookmark-fill"
+              d="M7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.8L6 21V4.75A1.75 1.75 0 0 1 7.75 3Z"
+              fill="currentColor"
+              stroke="none"
+              style="display: none"
+            />
+          </svg>
+        </button>
+      </form>
+    </header>
+    <nav class="marks" id="marks" aria-label="Bookmarks"></nav>
+    <section class="home">
+      <h1 class="logo">i<span>Proxy</span></h1>
+      <form class="search" autocomplete="off">
+        <label class="box big">
+          <div class="engine">
+            <button
+              type="button"
+              class="eng-btn"
+              id="engBtn"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              title="Choose search engine"
+            >
+              <img id="engImg" alt="" width="20" height="20" /><span
+                class="nm"
+                id="engName"
+              ></span>
+              <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 10l5 5 5-5z" />
+              </svg>
+            </button>
+            <div
+              class="eng-menu"
+              id="engMenu"
+              role="menu"
+              aria-label="Search engine"
+              hidden
+            ></div>
+          </div>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+            />
+          </svg>
+          <input
+            type="text"
+            name="q"
+            placeholder="Search or enter a web address"
+            aria-label="Search or enter a web address"
+            autofocus
+            spellcheck="false"
+          />
+        </label>
+      </form>
+      <div class="tiles" id="tiles"></div>
+    </section>
+    <div id="frames"></div>
+    <button
+      type="button"
+      class="pen"
+      id="pen"
+      title="Customize"
+      aria-label="Customize background"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+        <path d="m15 5 4 4" />
+      </svg>
+    </button>
+    <div class="pop" id="pop" role="dialog" aria-label="Customize" hidden>
+      <h3>Background</h3>
+      <div class="swatches" id="swatches"></div>
+      <div class="row2">
+        <label
+          class="btn"
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+          "
+        >
+          Color
+          <input
+            type="color"
+            id="colorPick"
+            value="#0a0a0a"
+            aria-label="Pick a background color"
+          />
+        </label>
+        <button type="button" class="btn" id="imgBtn">Upload</button>
+      </div>
+      <input type="file" id="imgFile" accept="image/*" hidden />
+      <p class="msg" id="bgMsg" role="status"></p>
+      <h3>Proxy engine</h3>
+      <select id="proxySel" aria-label="Proxy engine">
+        <option value="scramjet-v2">Scramjet</option>
+        <option value="ultraviolet">Ultraviolet</option>
+        <option value="scramjet-v3">Scramjet V3</option>
+      </select>
+      <p class="hint">Choose how proxied pages are loaded.</p>
+      <p class="hint">
+        YouTube videos automatically use Scramjet V2 for reliable playback.
+      </p>
+      <h3>Connection transport</h3>
+      <select id="trSel" aria-label="Connection engine">
+        <option value="libcurl">Libcurl (Reliable & Default)</option>
+        <option value="epoxy">Epoxy (Fast)</option>
+      </select>
+      <p class="hint">
+        Proxy engines change how sites are loaded. Transports change the
+        connection used by those engines.
+      </p>
+    </div>
+    <!-- Add / Edit shortcut dialog -->
+    <dialog id="dlg">
+      <h2 id="dlgTitle">Add shortcut</h2>
+      <form method="dialog" id="addForm">
+        <label
+          >Name<input id="addName" required maxlength="24" autocomplete="off"
+        /></label>
+        <label
+          >Web address<input
+            id="addUrl"
+            required
+            placeholder="example.com"
+            autocomplete="off"
+            spellcheck="false"
+        /></label>
+        <div class="row">
+          <button type="button" id="cancel">Cancel</button>
+          <button class="primary" type="submit" id="dlgSubmit">Add</button>
+        </div>
+      </form>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const inputs = document.querySelectorAll("input[name=q]");
+      const MAX_TABS = 12;
+      const DEFAULT_BG = "url(/sand-background.jpg) center / cover no-repeat";
+      const store = {
+        get(k, d) {
+          try {
+            return JSON.parse(localStorage.getItem(k)) ?? d;
+          } catch {
+            return d;
+          }
+        },
+        set(k, v) {
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch {}
+        },
+      };
+      let bookmarks = store.get("iproxy.bookmarks", []);
+      let shortcuts = store.get("iproxy.shortcuts", [
+        { name: "YouTube", url: "https://youtube.com" },
+        { name: "Discord", url: "https://discord.com" },
+        { name: "Reddit", url: "https://reddit.com" },
+        { name: "TikTok", url: "https://tiktok.com" },
+      ]);
+      // --- Proxy helpers ---
+      const host = (u) => {
+        try {
+          return new URL(u).hostname.replace(/^www\./, "");
+        } catch {
+          return u;
+        }
+      };
+      const hue = (s) =>
+        [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+      function normalize(text) {
+        text = text.trim();
+        if (!text) return null;
+        if (/^https?:\/\//i.test(text)) return text;
+        if (/^[^\s]+\.[^\s]{2,}$/.test(text)) return "https://" + text;
+        return null;
+      }
+      const ENGINES = [
+        {
+          id: "google",
+          name: "Google",
+          host: "google.com",
+          url: "https://www.google.com/search?q=",
+        },
+        {
+          id: "duckduckgo",
+          name: "DuckDuckGo",
+          host: "duckduckgo.com",
+          url: "https://duckduckgo.com/?q=",
+        },
+        {
+          id: "bing",
+          name: "Bing",
+          host: "bing.com",
+          url: "https://www.bing.com/search?q=",
+        },
+        {
+          id: "brave",
+          name: "Brave",
+          host: "brave.com",
+          url: "https://search.brave.com/search?q=",
+        },
+        {
+          id: "yahoo",
+          name: "Yahoo",
+          host: "yahoo.com",
+          url: "https://search.yahoo.com/search?p=",
+        },
+        {
+          id: "yandex",
+          name: "Yandex",
+          host: "yandex.com",
+          url: "https://yandex.com/search/?text=",
+        },
+        {
+          id: "ecosia",
+          name: "ecosia",
+          host: "ecosia.org",
+          url: "https://www.ecosia.org/search?q=",
+        }
+      ];
+      let engineId = store.get("iproxy.engine", "google");
+      const engine = () => ENGINES.find((e) => e.id === engineId) || ENGINES[1];
+      const toTarget = (text) =>
+        normalize(text) ||
+        (text.trim() ? engine().url + encodeURIComponent(text.trim()) : null);
+      const proxyEngineSetting = () => {
+        const saved = store.get("iproxy.proxyEngine", "scramjet-v2");
+        return saved === "scramjet-v3" || saved === "ultraviolet"
+          ? saved
+          : "scramjet-v2";
+      };
+      const selectedProxyEngine = () => {
+        const selected = proxyEngineSetting();
+        return selected === "scramjet-v3"
+          ? "v3"
+          : selected === "ultraviolet"
+            ? "uv"
+            : "v2";
+      };
+      const isYouTubeHost = (hostname) =>
+        hostname === "youtube.com" ||
+        hostname.endsWith(".youtube.com") ||
+        hostname === "youtube-nocookie.com" ||
+        hostname.endsWith(".youtube-nocookie.com");
+      const isYouTubeUrl = (url) => {
+        try {
+          return isYouTubeHost(new URL(url).hostname);
+        } catch {
+          return false;
+        }
+      };
+      const proxyEngineForUrl = (url) =>
+        isYouTubeUrl(url) ? "v2" : selectedProxyEngine();
+      /* Scramjet bootstrap: controller, service worker and transport are set up once, lazily */
+      const {
+        Controller,
+        ManagedPlugin,
+        config: controllerConfig,
+      } = window.$scramjetController;
+      controllerConfig.scramjetPath = "/scram/scramjet.js";
+      controllerConfig.wasmPath = "/scram/scramjet.wasm";
+      controllerConfig.injectPath = "/controller/controller.inject.js";
+      class UrlWatcherPlugin extends ManagedPlugin {
+        constructor(onUrlChange) {
+          super("url-watcher", []);
+          this.onUrlChange = onUrlChange;
+        }
+        install(frame) {
+          this.tap(frame.hooks.init.post, (context) => {
+            if (!context.isTopLevel) return;
+            const notify = () => this.onUrlChange(context.client.url.href);
+            notify();
+            this.tap(
+              context.client.hooks.lifecycle.navigate,
+              (_context, props) => this.onUrlChange(props.url),
+            );
+            context.window.addEventListener("hashchange", notify, {
+              capture: true,
+            });
+          });
+        }
+      }
+      class SkipViewTransitionsPlugin extends ManagedPlugin {
+        constructor() {
+          super("skip-view-transitions", []);
+        }
+        install(frame) {
+          this.tap(frame.hooks.init.post, (context) => {
+            if (!isYouTubeHost(new URL(context.client.url.href).hostname))
+              return;
+            context.client.Proxy("Document.prototype.startViewTransition", {
+              apply(ctx) {
+                ctx.call()?.skipTransition();
+              },
+            });
+          });
+        }
+      }
+      let controller = null;
+      let activeTransport = null;
+      let readyPromise = null;
+      const transportName = () =>
+        store.get("iproxy.transport", "libcurl") === "epoxy"
+          ? "epoxy"
+          : "libcurl";
+      const scriptLoads = new Map();
+      function loadScript(src) {
+        if (!scriptLoads.has(src)) {
+          scriptLoads.set(
+            src,
+            new Promise((resolve, reject) => {
+              const script = document.createElement("script");
+              script.src = src;
+              script.onload = resolve;
+              script.onerror = () => {
+                scriptLoads.delete(src);
+                reject(new Error("Failed to load " + src));
+              };
+              document.head.appendChild(script);
+            }),
+          );
+        }
+        return scriptLoads.get(src);
+      }
+      async function createTransport(name) {
+        const url =
+          window.IPROXY_WISP_URL ||
+          (location.protocol === "https:" ? "wss" : "ws") +
+            "://" +
+            location.host +
+            "/wisp/";
+        let transport;
+        if (name === "epoxy") {
+          await loadScript("/epoxy/index.js");
+          transport = new window.EpoxyTransport.default({ wisp: url });
+        } else {
+          await loadScript("/libcurl/index.js");
+          transport = new window.LibcurlTransport.LibcurlClient({ wisp: url });
+        }
+        await transport.init();
+        return transport;
+      }
+      async function ensureReady() {
+        if (!readyPromise) {
+          readyPromise = (async () => {
+            const name = transportName();
+            const [serviceworker, transport] = await Promise.all([
+              registerSW(),
+              createTransport(name),
+            ]);
+            const nextController = new Controller({ serviceworker, transport });
+            await nextController.wait();
+            controller = nextController;
+            activeTransport = name;
+          })().catch((err) => {
+            readyPromise = null;
+            throw err;
+          });
+        }
+        await readyPromise;
+        while (activeTransport !== transportName()) {
+          const name = transportName();
+          const transport = await createTransport(name);
+          if (name !== transportName()) continue;
+          controller.setTransport(transport);
+          activeTransport = name;
+        }
+      }
+      function prepareFrame(tab) {
+        if (tab.sj) return;
+        tab.sj = controller.createFrame(tab.frame, {
+          plugins: [
+            new UrlWatcherPlugin((url) => {
+              if (!tab.url) return;
+              tab.url = url;
+              tab.text = url;
+              if (!tab.titleFromPage) tab.title = host(url);
+              if (!tab._navSilent) addHistory(tab, url);
+              tab._navSilent = false;
+              render();
+            }),
+            new SkipViewTransitionsPlugin(),
+          ],
+        });
+      }
+      function switchEngine(tab, engine) {
+        if (tab.engine === engine) return;
+        tab.frame.remove();
+        const frame = document.createElement("iframe");
+        frame.title =
+          engine === "v3" ? "Scramjet V3 proxied page" : "Proxied page";
+        frame.onload = () => {
+          if (tab.engine === "v2") syncFromFrame(tab);
+        };
+        if (engine === "v3") frame.src = "/v3/discord.html";
+        if (engine === "uv") frame.src = "/uv/frame.html";
+        tab.frame = frame;
+        tab.engine = engine;
+        tab.sj = null;
+        tab.v3Ready = false;
+        tab.v3PendingUrl = null;
+        tab.uvReady = false;
+        tab.uvPendingUrl = null;
+        $("frames").appendChild(frame);
+      }
+      function sendV3Url(tab, url) {
+        if (!tab.v3Ready) {
+          tab.v3PendingUrl = url;
+          return;
+        }
+        tab.v3PendingUrl = null;
+        tab.frame.contentWindow.postMessage(
+          { type: "iproxy-v3-navigate", url },
+          location.origin,
+        );
+      }
+      function sendUvUrl(tab, url) {
+        if (!tab.uvReady) {
+          tab.uvPendingUrl = url;
+          return;
+        }
+        tab.uvPendingUrl = null;
+        tab.frame.contentWindow.postMessage(
+          { type: "iproxy-uv-navigate", url },
+          location.origin,
+        );
+      }
+      window.addEventListener("message", (event) => {
+        if (event.origin !== location.origin) return;
+        const tab = tabs.find(
+          (item) => item.frame.contentWindow === event.source,
+        );
+        if (!tab || !event.data || typeof event.data !== "object") return;
+        if (tab.engine === "uv" && event.data.type === "iproxy-uv-ready") {
+          tab.uvReady = true;
+          tab.frame.contentWindow.postMessage(
+            { type: "iproxy-uv-set-transport", name: transportName() },
+            location.origin,
+          );
+          if (tab.uvPendingUrl) sendUvUrl(tab, tab.uvPendingUrl);
+          return;
+        }
+        if (
+          tab.engine === "uv" &&
+          event.data.type === "iproxy-uv-transport-error"
+        ) {
+          const message =
+            "Couldn't switch Ultraviolet transport: " + event.data.message;
+          console.error("iProxy:", message);
+          $("bgMsg").textContent = message;
+          return;
+        }
+        if (tab.engine === "uv" && event.data.type === "iproxy-uv-error") {
+          console.error(
+            "iProxy: could not start Ultraviolet",
+            event.data.message,
+          );
+          tab.title = "Error";
+          tab.frame.srcdoc =
+            '<body style="font:15px Inter,system-ui;background:#0a0a0a;color:#f5f5f5;padding:24px">' +
+            "<h2>Couldn't start Ultraviolet</h2><p>" +
+            esc(event.data.message) +
+            "</p></body>";
+          render();
+          return;
+        }
+        if (
+          tab.engine === "uv" &&
+          event.data.type === "iproxy-uv-url" &&
+          typeof event.data.url === "string"
+        ) {
+          tab.url = event.data.url;
+          tab.text = event.data.url;
+          tab.title =
+            typeof event.data.title === "string" && event.data.title
+              ? event.data.title
+              : host(event.data.url);
+          tab.titleFromPage = !!event.data.title;
+          updateBookmarkTitle(tab);
+          if (!tab._navSilent) addHistory(tab, tab.url);
+          tab._navSilent = false;
+          render();
+          return;
+        }
+        if (tab.engine !== "v3") return;
+        if (event.data.type === "iproxy-v3-ready") {
+          tab.v3Ready = true;
+          tab.frame.contentWindow.postMessage(
+            { type: "iproxy-v3-set-transport", name: transportName() },
+            location.origin,
+          );
+          if (tab.v3PendingUrl) sendV3Url(tab, tab.v3PendingUrl);
+          render();
+        } else if (
+          event.data.type === "iproxy-v3-url" &&
+          typeof event.data.url === "string"
+        ) {
+          tab.url = event.data.url;
+          tab.text = event.data.url;
+          tab.title =
+            typeof event.data.title === "string" && event.data.title
+              ? event.data.title
+              : host(event.data.url);
+          tab.titleFromPage = !!event.data.title;
+          updateBookmarkTitle(tab);
+          if (!tab._navSilent) addHistory(tab, tab.url);
+          tab._navSilent = false;
+          render();
+        } else if (event.data.type === "iproxy-v3-error") {
+          console.error(
+            "iProxy: could not start Scramjet V3",
+            event.data.message,
+          );
+          tab.title = "Error";
+          tab.frame.srcdoc =
+            '<body style="font:15px Inter,system-ui;background:#0a0a0a;color:#f5f5f5;padding:24px">' +
+            "<h2>Couldn't start Scramjet V3</h2><p>" +
+            esc(event.data.message) +
+            "</p></body>";
+          render();
+        }
+      });
+      const esc = (t) =>
+        String(t).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      // Start the proxy engine right away so it is ready by the time you press Enter.
+      ensureReady().catch((err) =>
+        console.warn("iProxy: warm-up failed, will retry on first use", err),
+      );
+      // --- Tabs ---
+      let tabs = [],
+        active = null,
+        nextId = 1;
+      const cur = () => tabs.find((t) => t.id === active);
+      function addHistory(tab, url) {
+        if (tab.histIdx < tab.history.length - 1)
+          tab.history = tab.history.slice(0, tab.histIdx + 1);
+        if (tab.history[tab.histIdx] !== url) {
+          tab.history.push(url);
+          tab.histIdx = tab.history.length - 1;
+        }
+      }
+      function newTab() {
+        if (tabs.length >= MAX_TABS) return;
+        const frame = document.createElement("iframe");
+        frame.title = "Proxied page";
+        const tab = {
+          id: nextId++,
+          url: null,
+          text: "",
+          title: "New Tab",
+          frame,
+          sj: null,
+          engine: "v2",
+          v3Ready: false,
+          v3PendingUrl: null,
+          uvReady: false,
+          uvPendingUrl: null,
+          history: [],
+          histIdx: -1,
+        };
+        frame.onload = () => syncFromFrame(tab);
+        $("frames").appendChild(frame);
+        tabs.push(tab);
+        active = tab.id;
+        render();
+        inputs[1].focus();
+      }
+      function syncFromFrame(tab) {
+        if (!tab.url) return;
+        try {
+          const t = tab.frame.contentDocument.title.trim();
+          tab.titleFromPage = !!t;
+          tab.title = t || host(tab.url);
+          updateBookmarkTitle(tab);
+        } catch {}
+        render();
+      }
+      function closeTab(id) {
+        const i = tabs.findIndex((t) => t.id === id);
+        if (i < 0) return;
+        tabs[i].frame.remove();
+        tabs.splice(i, 1);
+        if (!tabs.length) return newTab();
+        if (active === id) active = tabs[Math.min(i, tabs.length - 1)].id;
+        render();
+      }
+      async function go(text, inNewTab) {
+        const target = toTarget(text);
+        if (!target) return;
+        if (inNewTab) newTab();
+        const tab = cur();
+        const engine = proxyEngineForUrl(target);
+        tab.url = target;
+        tab.text = text;
+        tab.title = host(target);
+        tab.titleFromPage = false;
+        addHistory(tab, target);
+        if (isYouTubeUrl(target) && selectedProxyEngine() !== "v2") {
+          $("bgMsg").textContent =
+            "YouTube is using Scramjet V2 for reliable playback.";
+        }
+        switchEngine(tab, engine);
+        render();
+        if (engine === "v3") {
+          sendV3Url(tab, target);
+          return;
+        }
+        if (engine === "uv") {
+          sendUvUrl(tab, target);
+          return;
+        }
+        const frame = tab.frame;
+        try {
+          await ensureReady();
+          if (tab.frame !== frame || tab.engine !== "v2") return;
+          prepareFrame(tab);
+          tab.sj.go(target);
+        } catch (err) {
+          if (tab.frame !== frame || tab.engine !== "v2") return;
+          console.error("iProxy: could not start Scramjet", err);
+          tab.title = "Error";
+          const msg =
+            (err && (err.stack || err.message || String(err))) || String(err);
+          tab.frame.srcdoc =
+            '<body style="font:15px Inter,system-ui;background:#0a0a0a;color:#f5f5f5;padding:24px;line-height:1.5">' +
+            '<h2>Couldn\'t start the proxy</h2><pre style="white-space:pre-wrap;color:#faa">' +
+            esc(msg) +
+            "</pre>" +
+            "<p>1. Open DevTools → Application → Service Workers → <b>Unregister</b>, then hard-refresh (Ctrl+Shift+R).</p>" +
+            "<p>2. Confirm you are on <b>http://localhost:PORT</b> (not a file:// URL).</p>" +
+            "<p>3. Pencil menu → try switching Connection engine to <b>Epoxy</b>, then reload the tab.</p>" +
+            "<p>4. Check the browser Console for red errors from /scram/ or /wisp/.</p></body>";
+          render();
+        }
+      }
+      function goHome() {
+        const tab = cur();
+        switchEngine(tab, "v2");
+        tab.url = null;
+        tab.text = "";
+        tab.title = "New Tab";
+        tab.titleFromPage = false;
+        tab.frame.src = "about:blank";
+        render();
+      }
+      async function goBack() {
+        const tab = cur();
+        if (!tab || tab.histIdx <= 0) return;
+        tab.histIdx--;
+        const target = tab.history[tab.histIdx];
+        const engine = proxyEngineForUrl(target);
+        tab._navSilent = true;
+        tab.url = target;
+        tab.text = target;
+        tab.title = host(target);
+        tab.titleFromPage = false;
+        switchEngine(tab, engine);
+        render();
+        if (engine === "v3") return sendV3Url(tab, target);
+        if (engine === "uv") return sendUvUrl(tab, target);
+        const frame = tab.frame;
+        try {
+          await ensureReady();
+          if (tab.frame !== frame || tab.engine !== "v2") return;
+          prepareFrame(tab);
+          tab.sj.go(target);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      async function goForward() {
+        const tab = cur();
+        if (!tab || tab.histIdx >= tab.history.length - 1) return;
+        tab.histIdx++;
+        const target = tab.history[tab.histIdx];
+        const engine = proxyEngineForUrl(target);
+        tab._navSilent = true;
+        tab.url = target;
+        tab.text = target;
+        tab.title = host(target);
+        tab.titleFromPage = false;
+        switchEngine(tab, engine);
+        render();
+        if (engine === "v3") return sendV3Url(tab, target);
+        if (engine === "uv") return sendUvUrl(tab, target);
+        const frame = tab.frame;
+        try {
+          await ensureReady();
+          if (tab.frame !== frame || tab.engine !== "v2") return;
+          prepareFrame(tab);
+          tab.sj.go(target);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      async function reloadTab() {
+        const tab = cur();
+        if (!tab || !tab.url) return;
+        const target = tab.url;
+        const engine = proxyEngineForUrl(target);
+        tab._navSilent = true;
+        switchEngine(tab, engine);
+        render();
+        if (engine === "v3") return sendV3Url(tab, target);
+        if (engine === "uv") return sendUvUrl(tab, target);
+        const frame = tab.frame;
+        try {
+          await ensureReady();
+          if (tab.frame !== frame || tab.engine !== "v2") return;
+          prepareFrame(tab);
+          tab.sj.go(target);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      function updateNavButtons() {
+        const tab = cur();
+        $("btnBack").disabled = !tab || tab.histIdx <= 0;
+        $("btnFwd").disabled =
+          !tab || tab.histIdx >= (tab.history?.length ?? 0) - 1;
+        $("btnReload").disabled = !tab || !tab.url;
+      }
+      function render() {
+        const tab = cur();
+        document.body.classList.toggle("page", !!tab.url);
+        if (tab.url) {
+          $("pop").hidden = true;
+          $("pen").setAttribute("aria-expanded", "false");
+          closeCustomDropdowns();
+        }
+        tabs.forEach((t) => t.frame.classList.toggle("on", t.id === active));
+        inputs.forEach((i) => (i.value = tab.text));
+        document.title = tab.url ? tab.title + " · iProxy" : "iProxy";
+        renderTabs();
+        renderStar();
+        updateNavButtons();
+      }
+      function renderTabs() {
+        const bar = $("tabs");
+        bar.innerHTML = "";
+        tabs.forEach((t) => {
+          const el = document.createElement("div");
+          el.className = "tab" + (t.id === active ? " on" : "");
+          el.tabIndex = 0;
+          el.setAttribute("role", "tab");
+          el.setAttribute("aria-selected", t.id === active);
+          const title = document.createElement("span");
+          title.className = "t";
+          title.textContent = t.title;
+          title.title = t.title;
+          const close = document.createElement("button");
+          close.className = "c";
+          close.innerHTML = "&times;";
+          close.setAttribute("aria-label", "Close tab");
+          close.onclick = (e) => {
+            e.stopPropagation();
+            closeTab(t.id);
+          };
+          if (t.url) {
+            const favicon = new Image();
+            favicon.className = "favicon";
+            favicon.alt = "";
+            favicon.loading = "lazy";
+            favicon.src = "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(host(t.url));
+            favicon.onerror = () => {
+              favicon.hidden = true;
+            };
+            el.append(favicon, title, close);
+          } else {
+            el.append(title, close);
+          }
+          el.onclick = () => {
+            active = t.id;
+            render();
+          };
+          el.onauxclick = (e) => {
+            if (e.button === 1) closeTab(t.id);
+          };
+          el.onkeydown = (e) => {
+            if (e.key === "Enter") {
+              active = t.id;
+              render();
+            }
+          };
+          bar.appendChild(el);
+        });
+        const plus = document.createElement("button");
+        plus.className = "newtab";
+        plus.innerHTML = "+";
+        plus.title = "New Tab (Alt+T)";
+        plus.setAttribute("aria-label", "New Tab");
+        plus.onclick = newTab;
+        bar.appendChild(plus);
+      }
+      // --- Bookmarks ---
+      function renderStar() {
+        const url = cur() && cur().url,
+          saved = url && bookmarks.some((b) => b.url === url);
+        $("star").disabled = !url;
+        $("star").classList.toggle("on", !!saved);
+      }
+      function renderBookmarks() {
+        const bar = $("marks");
+        bar.innerHTML = "";
+        bar.classList.toggle("has", bookmarks.length > 0);
+        bookmarks.forEach((b, i) => {
+          const chip = document.createElement("div");
+          chip.className = "chip";
+          const open = document.createElement("button");
+          open.className = "bookmark-open";
+          open.title = b.url;
+          open.onclick = (e) => go(b.url, e.ctrlKey || e.metaKey);
+          const favicon = new Image();
+          favicon.className = "favicon";
+          favicon.alt = "";
+          favicon.loading = "lazy";
+          favicon.src = "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(host(b.url));
+          favicon.onerror = () => {
+            favicon.hidden = true;
+          };
+          const title = document.createElement("span");
+          title.className = "bookmark-title";
+          title.textContent = b.title || host(b.url);
+          open.append(favicon, title);
+          const x = document.createElement("button");
+          x.className = "x";
+          x.innerHTML = "&times;";
+          x.setAttribute("aria-label", "Remove bookmark " + b.title);
+          x.onclick = () => {
+            bookmarks.splice(i, 1);
+            saveMarks();
+          };
+          chip.append(open, x);
+          bar.appendChild(chip);
+        });
+      }
+      function saveMarks() {
+        store.set("iproxy.bookmarks", bookmarks);
+        renderBookmarks();
+        renderStar();
+      }
+      function updateBookmarkTitle(tab) {
+        if (!tab.titleFromPage || !tab.url || !tab.title.trim()) return;
+        const bookmark = bookmarks.find((item) => item.url === tab.url);
+        if (!bookmark || bookmark.title === tab.title) return;
+        bookmark.title = tab.title;
+        saveMarks();
+      }
+      function toggleBookmark() {
+        const tab = cur();
+        const url = tab && tab.url;
+        if (!url) return;
+        const i = bookmarks.findIndex((b) => b.url === url);
+        if (i >= 0) bookmarks.splice(i, 1);
+        else
+          bookmarks.push({
+            title: tab.titleFromPage && tab.title.trim() ? tab.title.trim() : host(url),
+            url,
+          });
+        saveMarks();
+      }
+      // --- Shortcuts (add / edit / drag-reorder) ---
+      let editIndex = null; // null = add mode
+      function openShortcutDialog(index) {
+        editIndex = index;
+        const form = $("addForm");
+        form.reset();
+        if (index !== null && shortcuts[index]) {
+          $("dlgTitle").textContent = "Edit shortcut";
+          $("dlgSubmit").textContent = "Save";
+          $("addName").value = shortcuts[index].name;
+          $("addUrl").value = shortcuts[index].url.replace(/^https?:\/\//, "");
+        } else {
+          $("dlgTitle").textContent = "Add shortcut";
+          $("dlgSubmit").textContent = "Add";
+        }
+        $("dlg").showModal();
+        $("addName").focus();
+      }
+      function renderTiles() {
+        const box = $("tiles");
+        box.innerHTML = "";
+        shortcuts.forEach((s, i) => {
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          tile.tabIndex = 0;
+          tile.setAttribute("role", "link");
+          tile.draggable = true;
+          tile.dataset.index = i;
+          tile.innerHTML =
+            '<div class="ico"></div><div class="name"></div>' +
+            '<div class="actions">' +
+            '<button type="button" class="edit" title="Edit" aria-label="Edit shortcut">✎</button>' +
+            '<button type="button" class="del" title="Remove" aria-label="Remove shortcut">×</button>' +
+            "</div>";
+          const ico = tile.querySelector(".ico");
+          ico.textContent = s.name[0].toUpperCase();
+          ico.style.background = "hsl(" + hue(s.name) + " 30% 22%)";
+          const logo = new Image();
+          logo.alt = "";
+          logo.onload = () => {
+            ico.textContent = "";
+            ico.classList.add("logo");
+            ico.appendChild(logo);
+          };
+          logo.src = "https://www.google.com/s2/favicons?sz=128&domain=" + encodeURIComponent(host(s.url));
+          tile.querySelector(".name").textContent = s.name;
+          tile.querySelector(".edit").onclick = (e) => {
+            e.stopPropagation();
+            openShortcutDialog(i);
+          };
+          tile.querySelector(".del").onclick = (e) => {
+            e.stopPropagation();
+            shortcuts.splice(i, 1);
+            store.set("iproxy.shortcuts", shortcuts);
+            renderTiles();
+          };
+          tile.onclick = (e) => {
+            if (e.target.closest(".actions")) return;
+            go(s.url, e.ctrlKey || e.metaKey);
+          };
+          tile.onkeydown = (e) => {
+            if (e.key === "Enter") go(s.url, e.ctrlKey || e.metaKey);
+          };
+          // Drag and drop
+          tile.addEventListener("dragstart", (e) => {
+            tile.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", String(i));
+          });
+          tile.addEventListener("dragend", () => {
+            tile.classList.remove("dragging");
+            document
+              .querySelectorAll(".tile.drag-over")
+              .forEach((el) => el.classList.remove("drag-over"));
+          });
+          tile.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            tile.classList.add("drag-over");
+          });
+          tile.addEventListener("dragleave", () =>
+            tile.classList.remove("drag-over"),
+          );
+          tile.addEventListener("drop", (e) => {
+            e.preventDefault();
+            tile.classList.remove("drag-over");
+            const from = parseInt(e.dataTransfer.getData("text/plain"), 10);
+            const to = i;
+            if (isNaN(from) || from === to) return;
+            const item = shortcuts.splice(from, 1)[0];
+            shortcuts.splice(to, 0, item);
+            store.set("iproxy.shortcuts", shortcuts);
+            renderTiles();
+          });
+          box.appendChild(tile);
+        });
+        // Add tile
+        const add = document.createElement("button");
+        add.className = "tile add-tile";
+        add.innerHTML = '<div class="ico">+</div><div class="name">Add</div>';
+        add.onclick = () => openShortcutDialog(null);
+        box.appendChild(add);
+      }
+      $("cancel").onclick = () => $("dlg").close();
+      $("addForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = $("addName").value.trim();
+        const url = normalize($("addUrl").value);
+        if (!name || !url) return;
+        if (editIndex !== null) {
+          shortcuts[editIndex] = { name, url };
+        } else {
+          shortcuts.push({ name, url });
+        }
+        store.set("iproxy.shortcuts", shortcuts);
+        renderTiles();
+        $("dlg").close();
+      });
+      // --- Wiring ---
+      document.querySelectorAll("form.search").forEach((f) =>
+        f.addEventListener("submit", (e) => {
+          e.preventDefault();
+          go(f.q.value, false);
+        }),
+      );
+      $("star").onclick = toggleBookmark;
+      $("btnBack").onclick = goBack;
+      $("btnFwd").onclick = goForward;
+      $("btnReload").onclick = reloadTab;
+      $("btnHome").onclick = goHome;
+      document.addEventListener("keydown", (e) => {
+        const typing = /^(INPUT|TEXTAREA)$/.test(
+          document.activeElement.tagName,
+        );
+        const k = e.key.toLowerCase();
+        if (e.key === "/" && !typing) {
+          e.preventDefault();
+          inputs[document.body.classList.contains("page") ? 0 : 1].focus();
+        }
+        if (e.altKey && k === "b") {
+          e.preventDefault();
+          toggleBookmark();
+        }
+        if (e.altKey && k === "h") {
+          e.preventDefault();
+          goHome();
+        }
+        if (e.altKey && k === "r") {
+          e.preventDefault();
+          reloadTab();
+        }
+        if (e.altKey && k === "t") {
+          e.preventDefault();
+          newTab();
+        }
+        if (e.altKey && k === "w") {
+          e.preventDefault();
+          closeTab(active);
+        }
+        if (e.altKey && e.key === "ArrowLeft") {
+          e.preventDefault();
+          goBack();
+        }
+        if (e.altKey && e.key === "ArrowRight") {
+          e.preventDefault();
+          goForward();
+        }
+      });
+      // --- Search engine ---
+      function renderEngine() {
+        const e = engine();
+        $("engName").textContent = e.name;
+        const img = $("engImg");
+        img.style.visibility = "visible";
+        img.src = "https://www.google.com/s2/favicons?sz=128&domain=" + e.host;
+        img.onerror = () => {
+          img.style.visibility = "hidden";
+        };
+        const menu = $("engMenu");
+        menu.innerHTML = "";
+        ENGINES.forEach((x) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("role", "menuitemradio");
+          b.setAttribute("aria-checked", String(x.id === e.id));
+          const i = new Image();
+          i.alt = "";
+          i.src = "https://www.google.com/s2/favicons?sz=128&domain=" + x.host;
+          i.onerror = () => {
+            i.style.visibility = "hidden";
+          };
+          const t = document.createElement("span");
+          t.textContent = x.name;
+          b.append(i, t);
+          b.onclick = () => {
+            engineId = x.id;
+            store.set("iproxy.engine", engineId);
+            closeEngine();
+            renderEngine();
+            $("engBtn").focus();
+          };
+          menu.appendChild(b);
+        });
+      }
+      function closeEngine() {
+        $("engMenu").hidden = true;
+        $("engBtn").setAttribute("aria-expanded", "false");
+      }
+      $("engBtn").onclick = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const open = $("engMenu").hidden;
+        $("engMenu").hidden = !open;
+        $("engBtn").setAttribute("aria-expanded", String(open));
+        if (open) $("engMenu").querySelector('[aria-checked="true"]').focus();
+      };
+      $("engMenu").onclick = (ev) => ev.stopPropagation();
+      // --- Background / pencil ---
+      const PRESETS = [
+        { name: "Sand", css: DEFAULT_BG },
+        { name: "Black", css: "#0a0a0a" },
+        { name: "Charcoal", css: "#1a1a1a" },
+        { name: "Graphite", css: "#2a2a2a" },
+        { name: "Slate", css: "#333" },
+        { name: "White", css: "#f0f0f0" },
+        { name: "Ivory", css: "#e8e4dc" },
+        { name: "Smoke", css: "#c8c8c8" },
+        { name: "Silver", css: "#a0a0a0" },
+        { name: "Mid", css: "#555" },
+      ];
+      function applyBg(css) {
+        $("bg").style.background = css || DEFAULT_BG;
+      }
+      function saveBg(css) {
+        if (!css) {
+          try {
+            localStorage.removeItem("iproxy.bg");
+          } catch {}
+          applyBg(DEFAULT_BG);
+          return true;
+        }
+        store.set("iproxy.bg", { css });
+        if (!store.get("iproxy.bg", null)) {
+          $("bgMsg").textContent =
+            "Couldn't save (too big?). Try a smaller image.";
+          return false;
+        }
+        applyBg(css);
+        return true;
+      }
+      function renderSwatches() {
+        const box = $("swatches");
+        box.innerHTML = "";
+        const saved = store.get("iproxy.bg", null);
+        const currentCss = saved ? saved.css : DEFAULT_BG;
+        PRESETS.forEach((p, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "sw" + (idx === 0 ? " def" : "");
+          b.title = p.name;
+          b.setAttribute("aria-label", p.name + " background");
+          if (idx > 0) b.style.background = p.css;
+          b.setAttribute("aria-pressed", String(currentCss === p.css));
+          b.onclick = () => {
+            $("bgMsg").textContent = "";
+            if (idx === 0)
+              saveBg(null); // reset to default sand
+            else saveBg(p.css);
+            renderSwatches();
+          };
+          box.appendChild(b);
+        });
+      }
+      $("colorPick").oninput = (e) => {
+        $("bgMsg").textContent = "";
+        saveBg(e.target.value);
+        renderSwatches();
+      };
+      $("imgBtn").onclick = () => $("imgFile").click();
+      $("imgFile").onchange = (e) => {
+        const file = e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        const url = URL.createObjectURL(file),
+          img = new Image();
+        img.onload = () => {
+          const s = Math.min(1, 1600 / img.width);
+          const cv = document.createElement("canvas");
+          cv.width = Math.round(img.width * s);
+          cv.height = Math.round(img.height * s);
+          cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url);
+          $("bgMsg").textContent = "";
+          if (
+            saveBg(
+              "url(" +
+                cv.toDataURL("image/jpeg", 0.82) +
+                ") center / cover no-repeat",
+            )
+          ) {
+            renderSwatches();
+          }
+        };
+        img.onerror = () => {
+          $("bgMsg").textContent = "That file isn't an image I can read.";
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      };
+      function closeCustomDropdowns(except = null) {
+        document.querySelectorAll(".custom-select").forEach((dropdown) => {
+          if (dropdown !== except) dropdown.closeDropdown?.();
+        });
+      }
+      function createCustomDropdown(select) {
+        const options = Array.from(select.options).map((option) => ({
+          value: option.value,
+          label: option.textContent.trim(),
+        }));
+        const root = document.createElement("div");
+        root.className = "custom-select";
+        root.id = select.id;
+        root.setAttribute("aria-expanded", "false");
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "custom-select-trigger";
+        trigger.setAttribute("aria-haspopup", "listbox");
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.setAttribute("aria-controls", select.id + "Options");
+        const label = document.createElement("span");
+        const menu = document.createElement("div");
+        menu.id = select.id + "Options";
+        menu.className = "custom-select-menu";
+        menu.setAttribute("role", "listbox");
+        menu.setAttribute(
+          "aria-label",
+          select.getAttribute("aria-label") || select.id,
+        );
+        menu.hidden = true;
+        let selectedValue = select.value;
+        let changeHandler = null;
+        const optionButtons = [];
+        function closeDropdown(restoreFocus = false) {
+          menu.hidden = true;
+          root.setAttribute("aria-expanded", "false");
+          trigger.setAttribute("aria-expanded", "false");
+          if (restoreFocus) trigger.focus();
+        }
+        function setValue(value, notify = false) {
+          const selected = options.find((option) => option.value === value);
+          if (!selected) return;
+          const changed = selectedValue !== value;
+          selectedValue = value;
+          root.dataset.value = value;
+          label.textContent = selected.label;
+          trigger.setAttribute(
+            "aria-label",
+            (select.getAttribute("aria-label") || select.id) +
+              ": " +
+              selected.label,
+          );
+          optionButtons.forEach((button) => {
+            const isSelected = button.dataset.value === value;
+            button.setAttribute("aria-selected", String(isSelected));
+          });
+          closeDropdown();
+          if (notify && changed && typeof changeHandler === "function") {
+            trigger.focus();
+            changeHandler({ target: root });
+          }
+        }
+        function focusOption(index) {
+          optionButtons[
+            Math.max(0, Math.min(index, optionButtons.length - 1))
+          ]?.focus();
+        }
+        function openDropdown(
+          index = options.findIndex((option) => option.value === selectedValue),
+        ) {
+          closeCustomDropdowns(root);
+          menu.hidden = false;
+          root.setAttribute("aria-expanded", "true");
+          trigger.setAttribute("aria-expanded", "true");
+          focusOption(index < 0 ? 0 : index);
+        }
+        options.forEach((option, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "custom-select-option";
+          button.setAttribute("role", "option");
+          button.setAttribute(
+            "aria-selected",
+            String(option.value === selectedValue),
+          );
+          button.dataset.value = option.value;
+          button.textContent = option.label;
+          button.addEventListener("click", () => setValue(option.value, true));
+          button.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              const next = index + (event.key === "ArrowDown" ? 1 : -1);
+              focusOption((next + optionButtons.length) % optionButtons.length);
+            } else if (event.key === "Home" || event.key === "End") {
+              event.preventDefault();
+              focusOption(event.key === "Home" ? 0 : optionButtons.length - 1);
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              closeDropdown(true);
+            } else if (event.key === "Tab") {
+              closeDropdown();
+            }
+          });
+          optionButtons.push(button);
+          menu.appendChild(button);
+        });
+        trigger.appendChild(label);
+        root.append(trigger, menu);
+        Object.defineProperties(root, {
+          value: {
+            get: () => selectedValue,
+            set: (value) => setValue(value),
+          },
+          onchange: {
+            get: () => changeHandler,
+            set: (handler) => {
+              changeHandler = handler;
+            },
+          },
+        });
+        root.closeDropdown = closeDropdown;
+        trigger.addEventListener("click", () => {
+          closeEngine();
+          if (menu.hidden) openDropdown();
+          else closeDropdown();
+        });
+        trigger.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            openDropdown(
+              event.key === "ArrowDown" ? 0 : optionButtons.length - 1,
+            );
+          }
+        });
+        root.addEventListener("click", (event) => event.stopPropagation());
+        document.addEventListener("pointerdown", (event) => {
+          if (!root.contains(event.target)) closeDropdown();
+        });
+        select.replaceWith(root);
+        setValue(selectedValue);
+        return root;
+      }
+      const proxySel = createCustomDropdown($("proxySel"));
+      proxySel.value = proxyEngineSetting();
+      proxySel.onchange = (e) => {
+        const selected = ["scramjet-v2", "ultraviolet", "scramjet-v3"].includes(
+          e.target.value,
+        )
+          ? e.target.value
+          : "scramjet-v2";
+        store.set("iproxy.proxyEngine", selected);
+        const tab = cur();
+        if (tab?.url) {
+          void go(tab.url, false);
+          $("bgMsg").textContent =
+            isYouTubeUrl(tab.url)
+              ? "YouTube is using Scramjet V2 for reliable playback."
+              : "Proxy engine switched for this tab.";
+        } else {
+          $("bgMsg").textContent = "Proxy engine selected for the next page.";
+        }
+      };
+      const trSel = createCustomDropdown($("trSel"));
+      trSel.value = store.get("iproxy.transport", "libcurl");
+      trSel.onchange = async (e) => {
+        const name = e.target.value === "epoxy" ? "epoxy" : "libcurl";
+        store.set("iproxy.transport", name);
+        $("bgMsg").textContent = "Switching transport…";
+        try {
+          await ensureReady();
+          for (const tab of tabs) {
+            if (tab.engine === "v3" && tab.v3Ready) {
+              tab.frame.contentWindow.postMessage(
+                { type: "iproxy-v3-set-transport", name },
+                location.origin,
+              );
+            } else if (tab.engine === "uv" && tab.uvReady) {
+              tab.frame.contentWindow.postMessage(
+                { type: "iproxy-uv-set-transport", name },
+                location.origin,
+              );
+            }
+          }
+          $("bgMsg").textContent =
+            "Transport switched. Reload the tab to apply it.";
+        } catch (err) {
+          $("bgMsg").textContent = "Couldn't switch: " + err.message;
+        }
+      };
+      function togglePop(force) {
+        const pop = $("pop"),
+          open = force ?? pop.hidden;
+        pop.hidden = !open;
+        if (!open) closeCustomDropdowns();
+        $("pen").setAttribute("aria-expanded", String(open));
+        if (open) renderSwatches();
+      }
+      $("pen").onclick = (ev) => {
+        ev.stopPropagation();
+        togglePop();
+      };
+      $("pop").onclick = (ev) => {
+        if (!ev.target.closest(".custom-select")) closeCustomDropdowns();
+        ev.stopPropagation();
+      };
+      document.addEventListener("click", () => {
+        closeEngine();
+        togglePop(false);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeEngine();
+          togglePop(false);
+        }
+      });
+      // Init background
+      const savedBg = store.get("iproxy.bg", null);
+      applyBg(savedBg ? savedBg.css : DEFAULT_BG);
+      renderEngine();
+      renderTiles();
+      renderBookmarks();
+      newTab();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "iproxy-copy",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@mercuryworkshop/wisp-js": "^0.5.5"
+  }
+}
