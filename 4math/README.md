@@ -1,5 +1,10 @@
-4math copy, shitty gpt paste though i'd rather fucking die than dev for this slop
-idk if this is even a paste its styling is so ass i dont even think gpt could do this 😂😂
+<img width="586" height="153" alt="image" src="https://github.com/user-attachments/assets/16900cf6-41e2-46a0-9cb5-1ab7ebf6f32f" />
+<img width="639" height="311" alt="image" src="https://github.com/user-attachments/assets/5fc91729-b6fa-4b03-90ac-07fa454f4021" /><br>
+4math you silly little boy its not good to leak api keys by storing them in your code! oh you silly little boy showing explicit ads to your audience of little kids and not doing anything about it 😂
+
+
+<br>4math copy, shitty gpt paste though i'd rather fucking die than dev for this slop<br>
+idk if this is even a paste its styling is so ass i dont even think gpt could do this
 
 needs node.js or python, in this folder run one of these:
 
