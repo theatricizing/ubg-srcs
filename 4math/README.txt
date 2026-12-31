@@ -1,4 +1,5 @@
-4math copy, shitty paste though i'd rather fucking die than dev for this slop
+4math copy, shitty gpt paste though i'd rather fucking die than dev for this slop
+idk if this is even a paste its styling is so ass i dont even think gpt could do this 😂😂
 
 needs node.js or python, in this folder run one of these:
 
@@ -16,6 +17,6 @@ index.html is the app. original/ is the unmodified source with IP tracking that 
 
 their tracking and stuff is taken out of index.html
 
-this has been tested a little, 2048, escape road and wheely 4 work, papa's cheeseria gets to its loading screen, the other games weren't opened, bot and chat don't work (not even my fault lol their devs cant host a chat server 😭)
+this has been tested a little, 2048, escape road and wheely 4 work, papa's cheeseria gets to its loading screen, the other games weren't opened, bot and chat don't work (not even my fault lol their devs cant host a chat server)
 
 don't put this on the same domain as something with logins, the games can read that site's saved data
