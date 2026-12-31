@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="spinner" viewBox="0 0 280 280" width="200" height="200">
+  <style>
+    /* The Plutonium loading mark, built from icon-white.svg.
+       One thick line runs along the ribbon of the mark: from the top-left
+       end, along the top bar, around the bowl, back along the middle bar,
+       and down the stem. The line draws the mark on, pulls back to the start
+       while the mark retreats with it, and draws on again.
+       The line has a round tip, so the leading edge is a soft curve, and it
+       is clipped to the exact mark, so the drawing edges match.
+       The whole mark is white, so it can sit in an image on any dark screen.
+       Edit this file to change the spinner everywhere in Plutonium. */
+    .plu-line {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 52;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 100 101;
+      stroke-dashoffset: 100;
+      animation: plu-draw 3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+    @keyframes plu-draw {
+      0% { stroke-dashoffset: 100; }
+      50% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: 100; }
+    }
+  </style>
+
+  <defs>
+    <!-- the exact "P" mark, centred in the 280 view box -->
+    <clipPath id="plu-clip">
+      <path d="M69.5 37.4L159.6 37.4C225.1 37.4 229.5 82.6 229.5 100C229.5 150.3 174.3 162.5 162.7 162.5L100.4 162.5Q97.1 162.5 97.1 166.1L97.1 206.3L50.5 242.5L50.2 143.7A22 22 0 0 1 72.2 121.7L158.6 121.7C189.3 121.7 189.5 79.4 160.3 79.4L50.2 79.4L50.2 56.7A19.3 19.3 0 0 1 69.5 37.4Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- ribbon centre line: top bar, bowl, middle bar, rounded corner, stem -->
+  <path class="plu-line" pathLength="100" clip-path="url(#plu-clip)"
+    d="M50.2 58.4H166.5A42 42 0 0 1 166.5 142.1H94.6A21 21 0 0 0 73.6 163.1V248"/>
+</svg>
