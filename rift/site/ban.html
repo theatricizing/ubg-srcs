@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Account Suspended — Rift</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;display:grid;place-items:center;background:#0b0d12;color:#e8ecf4;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;padding:20px}
+  .card{max-width:460px;width:100%;background:#141824;border:1px solid #2a2f3d;border-radius:20px;padding:34px 30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .icon{font-size:44px;margin-bottom:10px}
+  h1{font-size:22px;margin-bottom:6px}
+  .banid{display:inline-block;margin:10px 0 16px;padding:6px 14px;border-radius:999px;background:#2a1218;border:1px solid #5c2436;color:#fb8fa3;font-family:ui-monospace,monospace;font-size:14px;letter-spacing:.08em}
+  p{font-size:14px;line-height:1.6;opacity:.75;margin-bottom:10px}
+  .reason{background:#0d0f16;border:1px solid #262b38;border-radius:12px;padding:12px 14px;font-size:13px;margin:14px 0;text-align:left;opacity:.9}
+  .reason b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.5;margin-bottom:6px}
+  .btn{display:inline-block;margin-top:14px;padding:12px 26px;border-radius:12px;background:#2ecc71;color:#04140a;text-decoration:none;font-weight:600;font-size:14px}
+  .btn:hover{background:#27ae60}
+  .home{display:block;margin-top:16px;font-size:12px;color:#8b93a7;text-decoration:none}
+  .home:hover{color:#fff}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">⛔</div>
+  <h1>Access suspended</h1>
+  <div class="banid" id="banid">RIFT-····</div>
+  <p>This device or account has been restricted from Rift.</p>
+  <div class="reason"><b>Reason</b><span id="reason">Policy violation.</span></div>
+  <p>Think this is a mistake? Appeal by joining our Discord and including your ban ID — staff reviews every appeal.</p>
+  <a class="btn" href="https://discord.gg/e39aFKgZx7" target="_blank" rel="noopener noreferrer">Appeal on Discord</a>
+  <a class="home" href="/">← Back to Rift</a>
+</div>
+<script>
+  const p = new URLSearchParams(location.search);
+  const qid = (p.get('id') || '').replace(/[^A-Za-z0-9-]/g,'').slice(0,12);
+  const qreason = (p.get('reason') || 'Policy violation.').slice(0,300);
+  (async () => {
+    let banned = false, bid = qid, reason = qreason;
+    try {
+      const fp = localStorage.getItem('rift-v1:fp') || '';
+      const fp2 = localStorage.getItem('rift-v1:fp2') || '';
+      const r = await fetch('account.php?action=bancheck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fp, fp2 })
+      });
+      const j = await r.json();
+      banned = !!j.banned;
+      if (j.id) bid = String(j.id).replace(/[^A-Za-z0-9-]/g,'').slice(0,12);
+      if (j.reason) reason = String(j.reason).slice(0,300);
+    } catch (e) {
+      banned = !!qid;
+    }
+    if (!banned) { location.replace('/'); return; }
+    document.getElementById('banid').textContent = bid || 'RIFT-····';
+    document.getElementById('reason').textContent = reason;
+    document.title = 'Access Suspended — Rift ' + (bid || '');
+    document.body.style.visibility = 'visible';
+  })();
+  document.body.style.visibility = 'hidden';
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a72ac6f0ec0b6064',t:'MTc5ODczNTc2Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a72ac6f0ec0b6064',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

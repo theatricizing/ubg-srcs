@@ -1,0 +1,170 @@
+[
+ {
+  "label": "Roblox",
+  "name": "Roblox",
+  "url": "https://nowgg.fun/apps/a/19900/b.html",
+  "icon": "fa-solid fa-gamepad",
+  "img": "assets/covers/af3a9c38ac913f06.jpg",
+  "engine": "direct"
+ },
+ {
+  "label": "Android",
+  "name": "Android",
+  "url": "https://nowgg.fun/apps/uncube/7074/now.html",
+  "icon": "fa-brands fa-android",
+  "img": "assets/covers/24a92db6a54861f9.jpg",
+  "engine": "direct"
+ },
+ {
+  "label": "Aptoide",
+  "name": "Aptoide",
+  "url": "https://nowgg.fun/apps/aptoide/5874/aptoide.html",
+  "icon": "fa-solid fa-store",
+  "img": "assets/covers/ee0f42c4865eba43.webp",
+  "engine": "direct"
+ },
+ {
+  "label": "Snapchat",
+  "name": "Snapchat",
+  "url": "https://snapchat.com/spotlight",
+  "icon": "fa-brands fa-snapchat",
+  "img": "assets/covers/91cb028837701cab.jpg"
+ },
+ {
+  "label": "TikTok",
+  "name": "TikTok",
+  "url": "https://tiktok.com",
+  "icon": "fa-brands fa-tiktok",
+  "img": "assets/covers/da1951988a4ad4f8.webp",
+  "engine": "lite"
+ },
+ {
+  "label": "Discord",
+  "name": "Discord",
+  "url": "https://discord.com/login",
+  "icon": "fa-brands fa-discord",
+  "img": "assets/covers/e0b4090e4251fb03.webp"
+ },
+ {
+  "label": "YouTube",
+  "name": "YouTube",
+  "url": "https://yewtu.be/",
+  "icon": "fa-brands fa-youtube",
+  "img": "assets/covers/deb21868a7291cec.webp",
+  "engine": "core"
+ },
+ {
+  "label": "GeForce",
+  "name": "GeForce NOW",
+  "url": "https://play.geforcenow.com/mall",
+  "icon": "fa-solid fa-cloud",
+  "img": "assets/covers/40fc9f41b0e0e893.webp"
+ },
+ {
+  "label": "Twitch",
+  "name": "Twitch",
+  "url": "https://twitch.tv",
+  "icon": "fa-brands fa-twitch",
+  "img": "assets/covers/848ba3a57982856e.webp"
+ },
+ {
+  "label": "VS Code",
+  "name": "VS Code",
+  "url": "https://vscode.dev",
+  "icon": "fa-solid fa-code",
+  "img": "assets/covers/900b47132113bd47.webp"
+ },
+ {
+  "label": "SoundCloud",
+  "name": "SoundCloud",
+  "url": "https://soundcloud.com",
+  "icon": "fa-brands fa-soundcloud",
+  "img": "assets/covers/baba089e14a9ca38.webp"
+ },
+ {
+  "label": "Instagram",
+  "name": "Instagram",
+  "url": "https://www.instagram.com",
+  "icon": "fa-brands fa-instagram",
+  "img": "assets/covers/67353a5b5ce8bcf3.webp"
+ },
+ {
+  "label": "Pinterest",
+  "name": "Pinterest",
+  "url": "https://www.pinterest.com",
+  "icon": "fa-brands fa-pinterest",
+  "img": "assets/covers/8374dd963bafa3da.webp"
+ },
+ {
+  "label": "Reddit",
+  "name": "Reddit",
+  "url": "https://www.reddit.com/",
+  "icon": "fa-brands fa-reddit",
+  "img": "assets/app-icons/reddit.png",
+  "engine": "core"
+ },
+ {
+  "label": "X",
+  "name": "X (Twitter)",
+  "url": "https://x.com/",
+  "icon": "fa-brands fa-x-twitter",
+  "img": "assets/app-icons/x.png",
+  "engine": "core"
+ },
+ {
+  "label": "Facebook",
+  "name": "Facebook",
+  "url": "https://www.facebook.com/",
+  "icon": "fa-brands fa-facebook",
+  "img": "assets/app-icons/facebook.png",
+  "engine": "core"
+ },
+ {
+  "label": "ChatGPT",
+  "name": "ChatGPT",
+  "url": "https://chatgpt.com/",
+  "icon": "fa-solid fa-robot",
+  "img": "assets/app-icons/chatgpt.png",
+  "engine": "lite"
+ },
+ {
+  "label": "Gemini",
+  "name": "Gemini",
+  "url": "https://gemini.google.com/",
+  "icon": "fa-solid fa-gem",
+  "img": "assets/app-icons/gemini.png",
+  "engine": "core"
+ },
+ {
+  "label": "GAuth",
+  "name": "GAuth",
+  "url": "https://www.gauthmath.com/",
+  "icon": "fa-solid fa-camera",
+  "img": "assets/app-icons/gauth.png",
+  "engine": "core"
+ },
+ {
+  "label": "WhatsApp",
+  "name": "WhatsApp",
+  "url": "https://web.whatsapp.com/",
+  "icon": "fa-brands fa-whatsapp",
+  "img": "assets/app-icons/whatsapp.svg",
+  "engine": "core"
+ },
+ {
+  "label": "Telegram",
+  "name": "Telegram",
+  "url": "https://web.telegram.org/",
+  "icon": "fa-brands fa-telegram",
+  "img": "assets/app-icons/telegram.jpg",
+  "engine": "core"
+ },
+ {
+  "label": "Spotify",
+  "name": "Spotify",
+  "url": "https://open.spotify.com/",
+  "icon": "fa-brands fa-spotify",
+  "img": "assets/app-icons/spotify.svg",
+  "engine": "core"
+ }
+]
